@@ -8,35 +8,39 @@ export function renderSplash({ featured = null, latest = [], assetVersion, csp }
   const newest = dedupe([featured, ...latest]).slice(0, 6);
   const [lead, ...rest] = newest;
   const body = html`<main id="main">
-  <div class="console">
-    <div class="console-wing console-wing-l" aria-hidden="true">
-      <span class="power"><span class="led led-on"></span>POWER</span>
-      <span class="dpad" data-dpad><span></span></span>
-    </div>
-    <section class="bezel bezel-boot" aria-labelledby="boot-title">
-      <p class="bezel-print" aria-hidden="true"><span class="bezel-line"></span>PAROLO · PANTALLA DE JUEGO<span class="bezel-line"></span></p>
-      <div class="screen screen-boot" data-boot>
-        <span class="screen-gloss" aria-hidden="true"></span>
-        <h1 class="boot-logo" id="boot-title" data-logo><span class="boot-parolo">parolo</span><span class="boot-games">games</span></h1>
-        <p class="boot-press" aria-hidden="true">PULSA ENTRAR</p>
+  <section class="vault" aria-labelledby="boot-title" data-vault>
+    <div class="vault-wall" aria-hidden="true"></div>
+    <div class="iris" data-boot>
+      <span class="iris-glow" aria-hidden="true"></span>
+      <div class="iris-bezel" aria-hidden="true">
+        <span class="iris-ticks"></span>
+        <span class="iris-led"></span>
+        <span class="iris-screw s1"></span><span class="iris-screw s2"></span><span class="iris-screw s3"></span><span class="iris-screw s4"></span>
+        <svg class="iris-type" viewBox="0 0 400 400">
+          <defs>
+            <path id="arc-top" d="M 66 200 A 134 134 0 0 1 200 66"/>
+            <path id="arc-right" d="M 200 66 A 134 134 0 0 1 200 334"/>
+            <path id="arc-bot" d="M 58 200 A 142 142 0 0 0 342 200"/>
+          </defs>
+          <text><textPath href="#arc-top" startOffset="58%" text-anchor="middle">SYS.01.00 // READY</textPath></text>
+          <text><textPath href="#arc-right" startOffset="50%" text-anchor="middle">OPTICAL APERTURE // OPEN</textPath></text>
+          <text><textPath href="#arc-bot" startOffset="50%" text-anchor="middle">INITIALIZING BOOT SEQUENCE</textPath></text>
+        </svg>
       </div>
-    </section>
-    <div class="console-wing console-wing-r">
-      <a class="abtn abtn-xl" href="/juegos" data-enter>
-        <span class="abtn-cap" aria-hidden="true">A</span>
-        <span class="abtn-label">Entrar</span>
-      </a>
+      <div class="iris-aperture">
+        <div class="iris-core" aria-hidden="true"><span class="iris-flare"></span></div>
+        <h1 class="iris-logo" id="boot-title" data-logo><span class="iris-parolo">parolo</span><span class="iris-games">games</span></h1>
+        <div class="iris-blades" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+    </div>
+    <div class="vault-dock">
+      <a class="pill pill-violet pill-xl" href="/juegos" data-enter>Entrar</a>
       <p class="hint" aria-hidden="true">o pulsa <kbd>Intro</kbd></p>
     </div>
-    <div class="grille" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    <aside class="console-note" aria-label="En la estantería">
-      <p class="console-note-title">En la estantería</p>
-      ${lead
-        ? html`<p>Último cartucho: <a href="/juegos/${encodeURIComponent(lead.slug)}">${lead.title}</a></p>`
-        : html`<p>Los primeros juegos llegan pronto.</p>`}
-      <p>Se juegan en el navegador y se descargan gratis.</p>
-    </aside>
-  </div>
+    <p class="vault-note">${lead
+      ? html`Último cartucho: <a href="/juegos/${encodeURIComponent(lead.slug)}">${lead.title}</a>`
+      : 'Los primeros juegos llegan pronto.'}</p>
+  </section>
 
   <section class="intro" aria-labelledby="intro-title">
     <h2 class="section-title section-title-center" id="intro-title">Juegos hechos para jugar ya</h2>
@@ -110,15 +114,16 @@ export function renderCatalog({ games = [], page = 1, totalPages = 1, total, ass
   const count = Number.isFinite(total) ? total : games.length;
   const featured = page === 1 ? games.find((g) => g.featured) : null;
   const body = html`<main id="main" class="page">
-  <header class="page-head page-head-shelf">
+  <header class="page-head page-head-shelf${featured ? ' page-head-hero' : ''}">
     <div>
       <h1 class="display">Juegos</h1>
       <p class="page-sub">Elige un cartucho para jugar en el navegador o descargarlo.</p>
     </div>
-    <p class="lcd-badge"><span class="lcd-badge-num">${String(count).padStart(2, '0')}</span> ${count === 1 ? 'cartucho' : 'cartuchos'}</p>
+    <p class="count-pill"><span class="count-num">${String(count).padStart(2, '0')}</span> ${count === 1 ? 'cartucho' : 'cartuchos'}</p>
   </header>
-  ${featured ? featureSlot(featured) : ''}
-  ${games.length ? shelf(games, { eagerCount: 4, headingLevel: 2 }) : emptyShelf()}
+  ${featured ? featureSlot(featured, games) : ''}
+  ${featured && games.length ? html`<h2 class="section-title shelf-title">Toda la estantería</h2>` : ''}
+  ${games.length ? shelf(games, { eagerCount: 4, headingLevel: featured ? 3 : 2 }) : emptyShelf()}
   ${totalPages > 1 ? pager(page, totalPages) : ''}
 </main>`;
   return layout({
@@ -131,25 +136,64 @@ export function renderCatalog({ games = [], page = 1, totalPages = 1, total, ass
   }).toString();
 }
 
-/** The featured game rises out of a cartridge slot cut into the console body. */
-function featureSlot(game) {
+// First sentence of the description, for the hero's subtext.
+function lede(text) {
+  const t = String(text || '').trim().split(/\n+/)[0] || '';
+  const m = t.match(/^.{20,220}?[.!?](\s|$)/);
+  return (m ? m[0] : t.slice(0, 200)).trim();
+}
+
+function heroData(game) {
   const href = `/juegos/${encodeURIComponent(game.slug)}`;
-  return html`<section class="feature" aria-labelledby="feature-title">
-  <div class="feature-slot" aria-hidden="true">
-    <div class="feature-cart">
-      <span class="cart-grip"></span>
-      ${label(game, { eager: true, large: true })}
+  const canDl = !!(game.hasDownload || game.webSize);
+  return {
+    href,
+    canDl,
+    dlLabel: game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar',
+    sub: lede(game.description),
+  };
+}
+
+/** The featured game as an editorial hero: the title set huge behind a floating glass cartridge, and a cartridge switcher. */
+function featureSlot(game, games = []) {
+  const d = heroData(game);
+  const picks = [game, ...games.filter((g) => g.id !== game.id)].slice(0, 4);
+  return html`<section class="feature" aria-labelledby="feature-title" data-hero>
+  <p class="hero-word" aria-hidden="true" data-hero-word>${game.title}</p>
+  <div class="hero-stage" aria-hidden="true">
+    <div class="hero-cart" data-hero-cart>
+      <span class="hero-cart-grip"></span>
+      <div class="hero-cart-label">
+        ${game.coverUrl
+          ? html`<img src="${safeUrl(game.coverUrl)}" alt="" width="600" height="800" fetchpriority="high" decoding="async" data-hero-img>`
+          : html`<span class="hero-cart-mono" data-hero-mono>${[...String(game.title).trim()][0] ?? '?'}</span>`}
+      </div>
+      <span class="hero-cart-foot">parolo</span>
     </div>
-    <span class="feature-mouth"></span>
   </div>
-  <div class="feature-copy">
-    <h2 class="feature-title" id="feature-title">${game.title}</h2>
-    ${game.tagline ? html`<p class="feature-tag">${game.tagline}</p>` : ''}
-    <p class="feature-actions">
-      <a class="btn btn-action btn-lg" href="${href}">${icon('play')}Jugar ahora</a>
-      ${game.hasDownload || game.webSize ? html`<a class="textlink" href="${href}/descargar" download>${icon('download')}${game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar'}</a>` : ''}
+  <div class="hero-copy">
+    <h2 class="hero-name" id="feature-title" data-hero-title>${game.title}</h2>
+    ${game.tagline ? html`<p class="hero-headline" data-hero-tag>${game.tagline}</p>` : html`<p class="hero-headline" data-hero-tag hidden></p>`}
+    ${d.sub ? html`<p class="hero-sub" data-hero-sub>${d.sub}</p>` : html`<p class="hero-sub" data-hero-sub hidden></p>`}
+    <p class="hero-actions">
+      <a class="pill pill-white" href="${d.href}" data-hero-play>${icon('play')}Jugar ahora</a>
+      ${d.canDl ? html`<a class="pill pill-glass" href="${d.href}/descargar" download data-hero-dl>${icon('download')}<span>${d.dlLabel}</span></a>` : ''}
     </p>
   </div>
+  ${picks.length > 1
+    ? html`<div class="hero-switch" role="group" aria-label="Cambiar cartucho">
+    <p class="hero-switch-title">Cambiar cartucho</p>
+    <ul class="hero-thumbs" role="list">
+      ${picks.map((g, i) => {
+        const x = heroData(g);
+        return html`<li><a class="hero-thumb${i === 0 ? ' is-on' : ''}" href="${x.href}" aria-label="${g.title}"${i === 0 ? html` aria-current="true"` : ''}
+          data-pick data-title="${g.title}" data-tag="${g.tagline || ''}" data-sub="${x.sub}" data-href="${x.href}" data-cover="${g.coverUrl ? safeUrl(g.coverUrl) : ''}" data-dl="${x.canDl ? x.dlLabel : ''}">
+          ${g.coverUrl ? html`<img src="${safeUrl(g.coverUrl)}" alt="" width="60" height="80" loading="lazy" decoding="async">` : html`<span>${[...String(g.title).trim()][0] ?? '?'}</span>`}
+        </a></li>`;
+      })}
+    </ul>
+  </div>`
+    : ''}
 </section>`;
 }
 
@@ -193,11 +237,25 @@ export function renderGame({ game, playUrl, assetVersion, csp } = {}) {
           <p class="screen-note" data-note>Se carga al pulsar Jugar${game.webSize ? ` · ${formatSize(game.webSize)}` : ''}</p>
         </div>
       </div>
+      <div class="dock" role="toolbar" aria-label="Controles del juego" data-dock>
+        <button class="dock-btn" type="button" data-restart hidden>${icon('restart')}<span>Reiniciar</span></button>
+        <button class="dock-btn" type="button" data-help aria-expanded="false" aria-controls="dock-help">${icon('keys')}<span>Controles</span></button>
+        <button class="dock-btn" type="button" data-fullscreen hidden>${icon('fullscreen')}<span>Pantalla completa</span></button>
+      </div>
+      <div class="dock-help" id="dock-help" data-help-panel hidden>
+        <p class="dock-help-title">Cómo se juega</p>
+        <ul>
+          <li>Haz clic dentro del juego para que reciba el teclado.</li>
+          <li>Casi todos se mueven con <kbd>WASD</kbd> o las flechas; mira la pantalla de inicio de cada juego.</li>
+          <li>En pantalla completa, mantén pulsado <kbd>Esc</kbd> para salir.</li>
+          <li>Tu partida se guarda en este navegador.</li>
+        </ul>
+      </div>
     </div>
     <div class="player-bar">
-      <button class="btn" type="button" data-fullscreen hidden>${icon('fullscreen')}Pantalla completa</button>
+      <p class="player-meta">${[game.hasSeparateDownload ? 'Versión web y de escritorio' : 'Versión web', game.webSize ? `${formatSize(game.webSize)} para jugar` : '', game.updatedAt ? `Actualizado el ${formatDate(game.updatedAt)}` : ''].filter(Boolean).join(' · ')}</p>
       <span class="player-status" role="status" aria-live="polite" data-status></span>
-      <a class="btn btn-action" href="${dl}" download>${icon('download')}${game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar'}${size ? html` <span class="btn-meta">${size}</span>` : ''}</a>
+      <a class="pill pill-violet" href="${dl}" download>${icon('download')}${game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar'}${size ? html` <span class="btn-meta">${size}</span>` : ''}</a>
     </div>
   </section>
 

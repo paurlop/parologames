@@ -28,21 +28,24 @@ export function layout({ title, description, variant = 'site', scripts = [], noi
 <title>${fullTitle}</title>
 ${description ? html`<meta name="description" content="${description}">` : ''}
 ${noindex ? html`<meta name="robots" content="noindex, nofollow">` : ''}
-<meta name="color-scheme" content="light dark">
+${variant === 'admin'
+  ? html`<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#c9cacd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#25272c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#25272c" media="(prefers-color-scheme: dark)">`
+  : html`<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1e1e22">`}
 <link rel="preload" href="${asset('fonts/archivo.woff2')}" as="font" type="font/woff2" crossorigin>
 ${variant === 'splash' ? html`<link rel="preload" href="${asset('fonts/archivo-italic.woff2')}" as="font" type="font/woff2" crossorigin>` : ''}
 ${variant === 'splash' && csp.nonce
   ? html`<script nonce="${csp.nonce}">try{if(sessionStorage.getItem('parolo:booted'))document.documentElement.classList.add('booted')}catch(e){}</script>`
   : ''}
 <link rel="stylesheet" href="${asset('css/site.css', v)}">
+${variant !== 'admin' ? html`<link rel="stylesheet" href="${asset('css/titanio.css', v)}">` : ''}
 <link rel="icon" href="${asset('favicon.svg', v)}" type="image/svg+xml">
 ${description ? html`<meta property="og:title" content="${fullTitle}"><meta property="og:description" content="${description}"><meta property="og:type" content="website">` : ''}
 </head>
 <body class="v-${variant}">
 <a class="skip" href="#main">Saltar al contenido</a>
-${variant !== 'admin' ? strip() : ''}
 ${header && variant !== 'splash' ? siteHeader(variant) : ''}
 ${body}
 ${variant !== 'admin' ? siteFooter() : ''}
@@ -51,21 +54,12 @@ ${scripts.map((s) => html`<script src="${asset(`js/${s}`, v)}" nonce="${csp.nonc
 </html>`;
 }
 
-// The dark band across the top of every public page.
-function strip() {
-  return html`<div class="strip">
-  <p class="strip-text">Juegos para jugar en el navegador y descargar gratis</p>
-  <a class="strip-link" href="/juegos">Ver los juegos<span class="strip-arrow">${icon('right')}</span></a>
-</div>`;
-}
-
 function siteHeader(variant) {
   return html`<header class="topbar">
   <a class="wordmark" href="/" aria-label="parologames, inicio"><span class="wm-parolo">parolo</span><span class="wm-games">games</span></a>
   ${variant === 'site'
-    ? html`<nav aria-label="Principal"><a class="topbar-link" href="/juegos">Juegos</a></nav>`
-    : ''}
-  <span class="led" aria-hidden="true"></span>
+    ? html`<nav class="topnav" aria-label="Principal"><a class="topbar-link" href="/juegos">Juegos</a><span class="led led-on" aria-hidden="true"></span></nav>`
+    : html`<span class="led" aria-hidden="true"></span>`}
 </header>`;
 }
 

@@ -80,6 +80,70 @@
     }
   }
 
+  // ---- Vault: pressing Entrar opens the iris all the way before leaving. ----
+  const vault = document.querySelector('[data-vault]');
+  const entrar = document.querySelector('[data-enter]');
+  if (vault && entrar) {
+    entrar.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || calm.matches) return;
+      e.preventDefault();
+      document.documentElement.classList.add('booted');
+      vault.classList.add('is-entering');
+      setTimeout(() => { location.href = entrar.href; }, 420);
+    });
+  }
+
+  // ---- Catalogue hero: «Cambiar cartucho» swaps the featured game without leaving the page. ----
+  const hero = document.querySelector('[data-hero]');
+  if (hero) {
+    const $ = (sel) => hero.querySelector(sel);
+    const setText = (el, text) => { if (!el) return; el.textContent = text; el.hidden = !text; };
+    hero.addEventListener('click', (e) => {
+      const pick = e.target instanceof Element ? e.target.closest('[data-pick]') : null;
+      if (!pick || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      if (pick.classList.contains('is-on')) return;
+      const d = pick.dataset;
+      const swap = () => {
+        setText($('[data-hero-word]'), d.title);
+        setText($('[data-hero-title]'), d.title);
+        setText($('[data-hero-tag]'), d.tag);
+        setText($('[data-hero-sub]'), d.sub);
+        const play = $('[data-hero-play]');
+        if (play) play.href = d.href;
+        const dl = $('[data-hero-dl]');
+        if (dl) {
+          dl.hidden = !d.dl;
+          dl.href = `${d.href}/descargar`;
+          const t = dl.querySelector('span');
+          if (t) t.textContent = d.dl || 'Descargar';
+        }
+        const label = $('.hero-cart-label');
+        if (label) {
+          label.replaceChildren();
+          if (d.cover) {
+            const img = new Image();
+            img.src = d.cover; img.alt = ''; img.width = 600; img.height = 800; img.decoding = 'async';
+            label.append(img);
+          } else {
+            const m = document.createElement('span');
+            m.className = 'hero-cart-mono';
+            m.textContent = [...d.title.trim()][0] || '?';
+            label.append(m);
+          }
+        }
+        hero.querySelectorAll('[data-pick]').forEach((p) => {
+          const on = p === pick;
+          p.classList.toggle('is-on', on);
+          if (on) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+        });
+      };
+      if (calm.matches) { swap(); return; }
+      hero.classList.add('is-swapping');
+      setTimeout(() => { swap(); hero.classList.remove('is-swapping'); }, 260);
+    });
+  }
+
   // ---- Shelf → game page: the clicked cartridge is pushed in, and its label morphs into the console's label. ----
   document.addEventListener('click', (e) => {
     const cart = e.target instanceof Element ? e.target.closest('a.cart') : null;

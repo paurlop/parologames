@@ -10,6 +10,10 @@
   const status = document.querySelector('[data-status]');
   const led = document.querySelector('[data-led]');
   const fsButton = document.querySelector('[data-fullscreen]');
+  const restart = document.querySelector('[data-restart]');
+  const help = document.querySelector('[data-help]');
+  const helpPanel = document.querySelector('[data-help-panel]');
+  const dock = document.querySelector('[data-dock]');
   if (!play || !screen || !off || !bezel) return;
 
   const say = (text) => { if (status) status.textContent = text; };
@@ -51,7 +55,39 @@
     led?.classList.add('is-on');
     screen.append(frame);
     if (fsButton && document.fullscreenEnabled) fsButton.hidden = false;
+    if (restart) restart.hidden = false;
   }
+
+  // Reiniciar: reload the game from scratch (saves kept in the browser stay).
+  restart?.addEventListener('click', () => {
+    if (!frame) return;
+    say('Reiniciando…');
+    frame.addEventListener('load', () => { say(''); frame.focus(); }, { once: true });
+    frame.src = frame.src;
+  });
+
+  // Controles: a small card with how to play, toggled from the dock.
+  const setHelp = (open) => {
+    if (!help || !helpPanel) return;
+    helpPanel.hidden = !open;
+    help.setAttribute('aria-expanded', String(open));
+  };
+  help?.addEventListener('click', () => setHelp(helpPanel.hidden));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && helpPanel && !helpPanel.hidden) { setHelp(false); help.focus(); } });
+  document.addEventListener('click', (e) => {
+    if (!helpPanel || helpPanel.hidden || !(e.target instanceof Node)) return;
+    if (!helpPanel.contains(e.target) && !help.contains(e.target)) setHelp(false);
+  });
+
+  // In fullscreen the dock fades out while you play and comes back when the pointer moves.
+  let idle = 0;
+  const wake = () => {
+    if (!dock || document.fullscreenElement !== bezel) return;
+    dock.classList.remove('is-idle');
+    clearTimeout(idle);
+    idle = setTimeout(() => { if (helpPanel?.hidden !== false) dock.classList.add('is-idle'); }, 2500);
+  };
+  bezel.addEventListener('pointermove', wake, { passive: true });
 
   play.addEventListener('click', (e) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -62,7 +98,7 @@
   // In fullscreen the browser takes Esc for itself, so games that open their menu with Esc kicked you out.
   // Chrome and Edge let the page keep Esc (holding it still leaves fullscreen); elsewhere we explain how to come back.
   const canLockKeys = !!(navigator.keyboard && typeof navigator.keyboard.lock === 'function');
-  const fsLabel = fsButton?.lastChild;
+  const fsLabel = fsButton?.querySelector('span');
   let wantFs = false;
 
   function refocus() {
@@ -87,7 +123,8 @@
 
   document.addEventListener('fullscreenchange', () => {
     const on = document.fullscreenElement === bezel;
-    if (fsLabel && fsLabel.nodeType === Node.TEXT_NODE) fsLabel.textContent = on ? 'Salir de pantalla completa' : 'Pantalla completa';
+    if (fsLabel) fsLabel.textContent = on ? 'Salir de pantalla completa' : 'Pantalla completa';
+    if (on) wake(); else { clearTimeout(idle); dock?.classList.remove('is-idle'); }
     if (on) {
       if (canLockKeys) {
         navigator.keyboard.lock(['Escape']).then(
