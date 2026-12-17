@@ -24,6 +24,7 @@ export function dataPaths(dataDir) {
     covers: path.join(root, 'covers'),
     downloads: path.join(root, 'downloads'),
     tmp: path.join(root, 'tmp'),
+    media: path.join(root, 'media'),
   };
 }
 
@@ -137,6 +138,21 @@ export function loadConfig(env = process.env) {
   const gamesConnectSrc = originList('GAMES_CONNECT_SRC');
   const gamesImgSrc = originList('GAMES_IMG_SRC');
 
+  // Buzón: la contraseña para leer los mensajes en /buzon/mensajes (si falta, esa página no existe).
+  const buzonPassword = (env.BUZON_PASSWORD || '').trim();
+  if (buzonPassword && buzonPassword.length < 10) problems.push('BUZON_PASSWORD debe tener al menos 10 caracteres');
+  // Upstash Redis (REST): guarda valoraciones y buzón fuera del disco, que en Render gratis se borra en cada reinicio.
+  const upUrl = (env.UPSTASH_REDIS_REST_URL || '').trim();
+  const upToken = (env.UPSTASH_REDIS_REST_TOKEN || '').trim();
+  let upstash = null;
+  if (upUrl || upToken) {
+    let u = null;
+    try { u = new URL(upUrl); } catch { /* abajo */ }
+    if (!u || u.protocol !== 'https:') problems.push('UPSTASH_REDIS_REST_URL debe ser una URL https');
+    else if (!upToken) problems.push('Falta UPSTASH_REDIS_REST_TOKEN');
+    else upstash = { url: u.origin, token: upToken };
+  }
+
   const config = {
     env: nodeEnv,
     isProd,
@@ -149,6 +165,8 @@ export function loadConfig(env = process.env) {
     role,
     adminEnabled,
     gamesImgSrc,
+    buzonPassword,
+    upstash,
     adminPath,
     dataDir,
     paths: dataPaths(dataDir),
@@ -166,6 +184,8 @@ export function loadConfig(env = process.env) {
       loginPer15Min: int('RATE_LOGIN_PER_15MIN', 5, 1, 1e6),
       downloadsPer10Min: int('RATE_DOWNLOAD_PER_10MIN', 20, 1, 1e6),
       uploadsPerHour: int('RATE_UPLOAD_PER_HOUR', 30, 1, 1e6),
+      ratingsPer10Min: int('RATE_RATINGS_PER_10MIN', 30, 1, 1e6),
+      feedbackPerHour: int('RATE_FEEDBACK_PER_HOUR', 6, 1, 1e6),
     },
     lockout: {
       threshold: int('LOGIN_LOCK_THRESHOLD', 10, 1, 1000),

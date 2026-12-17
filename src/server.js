@@ -14,7 +14,7 @@ const SHUTDOWN_GRACE_MS = 10_000;
 
 /** Crea los directorios de datos y vacía tmp/ de restos de arranques anteriores. */
 export async function prepareDataDir(paths, logger) {
-  for (const d of [paths.root, paths.games, paths.covers, paths.downloads, paths.tmp]) {
+  for (const d of [paths.root, paths.games, paths.covers, paths.downloads, paths.tmp, paths.media]) {
     await fs.promises.mkdir(d, { recursive: true });
   }
   let removed = 0;

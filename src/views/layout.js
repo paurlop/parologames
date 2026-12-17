@@ -17,7 +17,7 @@ const asset = (path, v) => `/static/${path}${v ? `?v=${encodeURIComponent(v)}` :
  * @param {{nonce?: string}} [o.csp]
  * @param {*} o.body                  SafeHtml for <body> content
  */
-export function layout({ title, description, variant = 'site', scripts = [], noindex = false, assetVersion, csp = {}, body, header = true }) {
+export function layout({ title, description, variant = 'site', scripts = [], noindex = false, assetVersion, csp = {}, body, header = true, image = '', url = '', active = '' }) {
   const v = assetVersion;
   const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
   return html`<!doctype html>
@@ -42,11 +42,13 @@ ${variant === 'splash' && csp.nonce
 <link rel="stylesheet" href="${asset('css/site.css', v)}">
 ${variant !== 'admin' ? html`<link rel="stylesheet" href="${asset('css/titanio.css', v)}">` : ''}
 <link rel="icon" href="${asset('favicon.svg', v)}" type="image/svg+xml">
-${description ? html`<meta property="og:title" content="${fullTitle}"><meta property="og:description" content="${description}"><meta property="og:type" content="website">` : ''}
+${description ? html`<meta property="og:title" content="${title || SITE_NAME}"><meta property="og:description" content="${description}"><meta property="og:type" content="website"><meta property="og:site_name" content="${SITE_NAME}">` : ''}
+${url ? html`<meta property="og:url" content="${url}"><link rel="canonical" href="${url}">` : ''}
+${image ? html`<meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}">` : ''}
 </head>
 <body class="v-${variant}">
 <a class="skip" href="#main">Saltar al contenido</a>
-${header && variant !== 'splash' ? siteHeader(variant) : ''}
+${header && variant !== 'splash' ? siteHeader(variant, active) : ''}
 ${body}
 ${variant !== 'admin' ? siteFooter() : ''}
 ${scripts.map((s) => html`<script src="${asset(`js/${s}`, v)}" nonce="${csp.nonce ?? ''}" defer></script>`)}
@@ -54,11 +56,13 @@ ${scripts.map((s) => html`<script src="${asset(`js/${s}`, v)}" nonce="${csp.nonc
 </html>`;
 }
 
-function siteHeader(variant) {
+const NAV = [['/juegos', 'Juegos', 'juegos'], ['/proximamente', 'Próximamente', 'proximamente'], ['/buzon', 'Buzón', 'buzon']];
+
+function siteHeader(variant, active = '') {
   return html`<header class="topbar">
   <a class="wordmark" href="/" aria-label="parologames, inicio"><span class="wm-parolo">parolo</span><span class="wm-games">games</span></a>
   ${variant === 'site'
-    ? html`<nav class="topnav" aria-label="Principal"><a class="topbar-link" href="/juegos">Juegos</a><span class="led led-on" aria-hidden="true"></span></nav>`
+    ? html`<nav class="topnav" aria-label="Principal">${NAV.map(([href, text, key]) => html`<a class="topbar-link${key === active ? ' is-on' : ''}" href="${href}"${key === active ? html` aria-current="page"` : ''}>${text}</a>`)}<span class="led led-on" aria-hidden="true"></span></nav>`
     : html`<span class="led" aria-hidden="true"></span>`}
 </header>`;
 }
@@ -66,7 +70,7 @@ function siteHeader(variant) {
 function siteFooter() {
   return html`<footer class="foot">
   <p class="foot-mark"><span class="wm-parolo">parolo</span><span class="wm-games">games</span></p>
-  <p>Juegos para jugar en el navegador o descargar. Sin cuentas, sin anuncios.</p>
+  <p>Juegos para jugar en el navegador o descargar. Sin cuentas, sin anuncios. <a class="textlink" href="/buzon">Mándame una idea o un fallo</a>.</p>
   <p class="foot-small">© ${new Date().getFullYear()} parologames</p>
 </footer>`;
 }

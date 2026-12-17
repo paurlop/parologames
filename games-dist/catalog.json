@@ -4,7 +4,45 @@
     "tagline": "Un roguelike de mazmorras en pixel art: baja, lucha y no mueras.",
     "description": "Un mapa de mazmorras sin fin que cambia en cada partida: ocho mundos, del Desierto de Ruinas a la Cripta Maldita, oscuros y alumbrados por antorchas, lava y cristales. Guardianes con segunda fase, minijefes, asentamientos con gente que te pide ayuda, salas secretas, portales rúnicos, puentes colgantes y pactos con un demonio.\n\nJuegas como El Elegido, un luchador de pelo blanco con puños de cristal. Encuentra diez armas legendarias, cada una con su encantamiento y algunas malditas, y seis escudos para parar golpes y devolver disparos. Al subir de nivel eliges mejoras de fuego, hielo, veneno, sangre, sombra o bombas. Si te entretienes demasiado en una planta, el Cazador viene a por ti.\n\nEntre partida y partida, el pueblo pasa del día a la noche: pesca en el río, prepara pociones, acepta contratos y elige tu capa.\n\nSe juega con teclado o mando (WASD, Espacio, Shift, X, Q, E, F para el escudo y R para la furia). Tu progreso se guarda en tu navegador.",
     "zip": "pixelrogue.zip",
-    "cover": "pixelrogue.png"
+    "cover": "pixelrogue.png",
+    "genres": [
+      "Acción",
+      "Roguelike"
+    ],
+    "screenshots": [
+      "pixelrogue-captura-1.jpg",
+      "pixelrogue-captura-2.jpg"
+    ],
+    "trailer": "pixelrogue-trailer.mp4",
+    "changelog": [
+      {
+        "date": "2026-11-10",
+        "title": "Escudos, armas legendarias y nuevos mundos",
+        "items": [
+          "Seis escudos para parar golpes y devolver disparos (tecla F).",
+          "Diez armas legendarias con su encantamiento; algunas están malditas.",
+          "Antorchas, lava y cristales iluminan las mazmorras.",
+          "Más mundos, hasta llegar a ocho: del Desierto de Ruinas a la Cripta Maldita."
+        ]
+      },
+      {
+        "date": "2026-11-07",
+        "title": "Mapa sin fin y el Cazador",
+        "items": [
+          "Un mapa de mazmorras sin fin que cambia en cada partida.",
+          "Al subir de nivel eliges mejoras de fuego, hielo, veneno, sangre, sombra o bombas.",
+          "Si te entretienes demasiado en una planta, el Cazador viene a por ti.",
+          "Pactos con un demonio."
+        ]
+      },
+      {
+        "date": "2026-11-04",
+        "title": "Lanzamiento",
+        "items": [
+          "PixelRogue llega a parologames: un roguelike de mazmorras en pixel art."
+        ]
+      }
+    ]
   },
   {
     "title": "Palco de Honor",
@@ -13,20 +51,194 @@
     "zip": "palco-de-honor.zip",
     "cover": "palco-de-honor.png",
     "featured": true,
-    "download": "palco-de-honor-windows.zip"
+    "download": "palco-de-honor-windows.zip",
+    "genres": [
+      "Fútbol",
+      "Gestión"
+    ],
+    "screenshots": [
+      "palco-de-honor-captura-1.jpg",
+      "palco-de-honor-captura-2.jpg",
+      "palco-de-honor-captura-3.jpg",
+      "palco-de-honor-captura-4.jpg"
+    ],
+    "trailer": "palco-de-honor-trailer.mp4",
+    "changelog": [
+      {
+        "date": "2026-12-16",
+        "title": "El modo Entrenador, a fondo",
+        "items": [
+          "Correo con órdenes de la directiva, mensajes de jugadores y problemas del vestuario.",
+          "Vestuario con jerarquías, personalidades y relación con cada jugador.",
+          "Plan de entrenamiento, cuerpo técnico, ojeadores, filial y presupuesto.",
+          "Premios de entrenador, legado en cada club y vida personal.",
+          "Nuevo inicio de carrera: espaldarazo económico, 3 fichajes y más ajustes de plantilla.",
+          "Ojeador de cantera y opción de dar de baja a juveniles.",
+          "Tu mánager en 3D, editable, y un estadio 3D distinto para cada club.",
+          "Contratos con sueldo, primas, cláusula y renovación negociada."
+        ]
+      },
+      {
+        "date": "2026-12-15",
+        "title": "Nuevo modo Entrenador",
+        "items": [
+          "El Entrenador es un modo propio: plantilla, alineación sobre el campo, cantera y peticiones de fichajes.",
+          "Simula la temporada entera en los modos Clubes y Jugador, con opciones para parar (lesiones, ofertas, finales…).",
+          "El resumen de temporada muestra los premios de tu liga.",
+          "Balón de Oro realista: hay que ser titular y rendir."
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "items": [
+          "Clasificaciones de las demás ligas en Competiciones del modo Jugador."
+        ]
+      },
+      {
+        "date": "2026-11-18",
+        "items": [
+          "Los partidos y goles con la selección cuentan en la carrera."
+        ]
+      },
+      {
+        "date": "2026-11-17",
+        "title": "Mundo vivo",
+        "items": [
+          "Las medias suben y bajan con la edad, y los veteranos se retiran.",
+          "Cada club saca sus canteranos y los rivales de tu generación son más fuertes.",
+          "Parejas con tonos de piel variados y 60 nombres.",
+          "La tabla Temporada a temporada, bien alineada."
+        ]
+      },
+      {
+        "date": "2026-11-11",
+        "items": [
+          "Más momentos en los partidos, repartidos según tu puesto.",
+          "Momentos de peligro en defensa.",
+          "Ponle a tu mascota el nombre que quieras.",
+          "Relaciones en Familia: citas, regalos, pedida, boda y ruptura."
+        ]
+      },
+      {
+        "date": "2026-11-10",
+        "items": [
+          "Más fluido y más ligero.",
+          "Juveniles realistas, sin titulares del primer equipo."
+        ]
+      },
+      {
+        "date": "2026-11-09",
+        "items": [
+          "Partido en 3D en el modo Jugador.",
+          "Clasificación del Balón de Oro y derbis.",
+          "Selecciones inferiores realistas."
+        ]
+      },
+      {
+        "date": "2026-11-06",
+        "items": [
+          "Clasificaciones completas y partidos de selección en 3D.",
+          "Cada futbolista con su selección real y convocatoria en 3D.",
+          "Goleadores, cuadros y resumen de temporadas.",
+          "Torneos de selecciones con todos los grupos.",
+          "Más personalización: barbas, perilla y mullet."
+        ]
+      },
+      {
+        "date": "2026-11-03",
+        "items": [
+          "Liga a doble vuelta, copas por país, supercopas y torneos continentales fuera de Europa.",
+          "Pareja e hijos con diseño propio y mucho detalle.",
+          "Botón para reiniciar la partida en el modo Jugador."
+        ]
+      },
+      {
+        "date": "2026-10-28",
+        "items": [
+          "Competiciones reales: copas nacionales, Champions, Europa League, Conference, Mundial, Eurocopa, Copa América y Mundial de Clubes.",
+          "Nombres reales de las divisiones inferiores.",
+          "Resumen de fin de temporada e historial en el modo Jugador.",
+          "Química con el entrenador y vestuario en 3D."
+        ]
+      }
+    ]
   },
   {
     "title": "Espadachín Infinito",
     "tagline": "Ocho dimensiones, ocho dioses y una torre que no se acaba.",
     "description": "Un espadachín pixelado contra una torre infinita. Atraviesa ocho dimensiones, enfréntate a ocho dioses y sube todo lo que puedas.\n\nSe juega con teclado. Pulsa cualquier tecla o haz clic para empezar.\n\nTu progreso se guarda en tu navegador.",
     "zip": "espadachin-infinito.zip",
-    "cover": "espadachin-infinito.png"
+    "cover": "espadachin-infinito.png",
+    "genres": [
+      "Acción",
+      "Plataformas"
+    ],
+    "screenshots": [
+      "espadachin-infinito-captura-1.jpg",
+      "espadachin-infinito-captura-2.jpg",
+      "espadachin-infinito-captura-3.jpg"
+    ],
+    "trailer": "espadachin-infinito-trailer.mp4",
+    "changelog": [
+      {
+        "date": "2026-11-12",
+        "title": "La Torre y jefes más duros",
+        "items": [
+          "La Torre infinita se desbloquea al superar la 6.ª dimensión, y sus pisos recorren esas seis dimensiones.",
+          "Los jefes tienen más vida, atacan más rápido y se enfurecen a mitad de combate."
+        ]
+      },
+      {
+        "date": "2026-10-28",
+        "title": "Lanzamiento",
+        "items": [
+          "Espadachín Infinito llega a parologames."
+        ]
+      }
+    ]
   },
   {
     "title": "Blitz Kart",
     "tagline": "Karts arcade en 3D: 18 circuitos, copas y online con tus amigos.",
     "description": "Carreras de karts arcade en 3D con 18 circuitos: ciudad de neón, volcán, espacio, una pista en el cielo que se cruza en ala delta, un tramo bajo el mar, una mina subterránea, un castillo encantado y la Autopista Arcoíris.\n\nOcho pilotos con su propio kart, 12 objetos, túneles, bifurcaciones, cañones y circuitos que cambian en la última vuelta. Juega copas de 4 carreras con podio, contrarreloj contra tu fantasma, o crea una sala online y pasa el código a tus amigos.\n\nSe juega con teclado o mando. Tu progreso se guarda en tu navegador.",
     "zip": "blitz-kart.zip",
-    "cover": "blitz-kart.png"
+    "cover": "blitz-kart.png",
+    "genres": [
+      "Carreras",
+      "Multijugador"
+    ],
+    "screenshots": [
+      "blitz-kart-captura-1.jpg",
+      "blitz-kart-captura-2.jpg",
+      "blitz-kart-captura-3.jpg"
+    ],
+    "trailer": "blitz-kart-trailer.mp4",
+    "changelog": [
+      {
+        "date": "2026-11-03",
+        "title": "Versión 1.4",
+        "items": [
+          "18 circuitos, con túneles, bifurcaciones y cañones.",
+          "Copas de 4 carreras con podio."
+        ]
+      },
+      {
+        "date": "2026-10-29",
+        "items": [
+          "Atajos secretos con turbo y saltos extra en todas las pistas.",
+          "Choques entre karts más fuertes, también online."
+        ]
+      },
+      {
+        "date": "2026-10-28",
+        "title": "Lanzamiento",
+        "items": [
+          "Blitz Kart llega a parologames, con salas online por código para jugar con amigos.",
+          "Nombre de cada jugador sobre su kart en el online.",
+          "Podio con copa en la clasificación final.",
+          "Controles táctiles con joystick para móvil y tableta."
+        ]
+      }
+    ]
   }
 ]

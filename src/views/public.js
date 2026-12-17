@@ -1,7 +1,8 @@
 import { html, safeUrl } from './_html.js';
 import { layout } from './layout.js';
 import { icon } from './icons.js';
-import { shelf, emptyShelf, label, formatSize, formatDate } from './cartridge.js';
+import { shelf, emptyShelf, label, formatSize, formatDate, ratingChip, formatAvg } from './cartridge.js';
+import { FEEDBACK_KINDS } from '../services/community.js';
 
 /** GET / — the console boots: parolo wordmark on the screen, «Entrar» as the A button. */
 export function renderSplash({ featured = null, latest = [], assetVersion, csp } = {}) {
@@ -110,7 +111,7 @@ function arrivalCard(game, i) {
 }
 
 /** GET /juegos — the full shelf, newest first, paginated. */
-export function renderCatalog({ games = [], page = 1, totalPages = 1, total, assetVersion, csp } = {}) {
+export function renderCatalog({ games = [], page = 1, totalPages = 1, total, ratings = {}, upcomingCount = 0, assetVersion, csp } = {}) {
   const count = Number.isFinite(total) ? total : games.length;
   const featured = page === 1 ? games.find((g) => g.featured) : null;
   const body = html`<main id="main" class="page">
@@ -123,17 +124,37 @@ export function renderCatalog({ games = [], page = 1, totalPages = 1, total, ass
   </header>
   ${featured ? featureSlot(featured, games) : ''}
   ${featured && games.length ? html`<h2 class="section-title shelf-title">Toda la estantería</h2>` : ''}
-  ${games.length ? shelf(games, { eagerCount: 4, headingLevel: featured ? 3 : 2 }) : emptyShelf()}
+  ${games.length > 1 ? filterBar(games) : ''}
+  ${games.length ? shelf(games, { eagerCount: 4, headingLevel: featured ? 3 : 2, ratings }) : emptyShelf()}
+  <p class="filter-empty" data-filter-empty hidden>Ningún cartucho encaja con ese filtro. <button class="textlink" type="button" data-filter-reset>Ver todos</button></p>
   ${totalPages > 1 ? pager(page, totalPages) : ''}
+  ${upcomingCount ? html`<p class="shelf-more"><a class="textlink" href="/proximamente">Ver lo que viene: ${upcomingCount} ${upcomingCount === 1 ? 'juego' : 'juegos'} en desarrollo ${icon('right')}</a></p>` : ''}
 </main>`;
   return layout({
     title: page > 1 ? `Juegos, página ${page}` : 'Juegos',
+    active: 'juegos',
     description: 'Todos los juegos de parologames, para jugar en el navegador o descargar.',
     scripts: ['site.js'],
     assetVersion,
     csp,
     body,
   }).toString();
+}
+
+/** Genre and platform chips. Hidden until site.js wires them (the shelf shows everything without JS). */
+function filterBar(games) {
+  const count = new Map();
+  for (const g of games) for (const x of g.genres || []) count.set(x, (count.get(x) || 0) + 1);
+  const genres = [...count.keys()].sort((a, b) => count.get(b) - count.get(a) || a.localeCompare(b, 'es'));
+  const desktop = games.some((g) => g.hasSeparateDownload);
+  if (!genres.length && !desktop) return '';
+  return html`<div class="filters" role="group" aria-label="Filtrar la estantería" data-filters hidden>
+  <button class="chip is-on" type="button" aria-pressed="true" data-filter="">Todos</button>
+  ${genres.map((g) => html`<button class="chip" type="button" aria-pressed="false" data-filter="g:${g}">${g}</button>`)}
+  <span class="chip-sep" aria-hidden="true"></span>
+  <button class="chip" type="button" aria-pressed="false" data-filter="web">En el navegador</button>
+  ${desktop ? html`<button class="chip" type="button" aria-pressed="false" data-filter="desktop">Versión de escritorio</button>` : ''}
+</div>`;
 }
 
 // First sentence of the description, for the hero's subtext.
@@ -160,7 +181,12 @@ function featureSlot(game, games = []) {
   const picks = [game, ...games.filter((g) => g.id !== game.id)].slice(0, 4);
   return html`<section class="feature" aria-labelledby="feature-title" data-hero>
   <p class="hero-word" aria-hidden="true" data-hero-word>${game.title}</p>
-  <div class="hero-stage" aria-hidden="true">
+  <div class="hero-stage${game.trailer ? ' has-trailer' : ''}" aria-hidden="true" data-hero-stage>
+    <div class="hero-screen" data-hero-screen${game.trailer ? '' : html` hidden`}>
+      <video class="hero-video" muted loop playsinline autoplay preload="metadata" data-hero-video
+        ${game.trailer ? html`src="${safeUrl(game.trailer)}"` : ''} ${game.shots?.[0] ? html`poster="${safeUrl(game.shots[0])}"` : ''}></video>
+      <span class="hero-screen-tag">Tráiler</span>
+    </div>
     <div class="hero-cart" data-hero-cart>
       <span class="hero-cart-grip"></span>
       <div class="hero-cart-label">
@@ -187,7 +213,7 @@ function featureSlot(game, games = []) {
       ${picks.map((g, i) => {
         const x = heroData(g);
         return html`<li><a class="hero-thumb${i === 0 ? ' is-on' : ''}" href="${x.href}" aria-label="${g.title}"${i === 0 ? html` aria-current="true"` : ''}
-          data-pick data-title="${g.title}" data-tag="${g.tagline || ''}" data-sub="${x.sub}" data-href="${x.href}" data-cover="${g.coverUrl ? safeUrl(g.coverUrl) : ''}" data-dl="${x.canDl ? x.dlLabel : ''}">
+          data-pick data-title="${g.title}" data-tag="${g.tagline || ''}" data-sub="${x.sub}" data-href="${x.href}" data-cover="${g.coverUrl ? safeUrl(g.coverUrl) : ''}" data-dl="${x.canDl ? x.dlLabel : ''}" data-trailer="${g.trailer ? safeUrl(g.trailer) : ''}" data-poster="${g.shots?.[0] ? safeUrl(g.shots[0]) : ''}">
           ${g.coverUrl ? html`<img src="${safeUrl(g.coverUrl)}" alt="" width="60" height="80" loading="lazy" decoding="async">` : html`<span>${[...String(g.title).trim()][0] ?? '?'}</span>`}
         </a></li>`;
       })}
@@ -211,7 +237,7 @@ function pager(page, totalPages) {
 }
 
 /** GET /juegos/:slug — the cartridge goes into the console. */
-export function renderGame({ game, playUrl, assetVersion, csp } = {}) {
+export function renderGame({ game, playUrl, rating = { avg: 0, count: 0 }, siteOrigin = '', assetVersion, csp } = {}) {
   const dl = `/juegos/${encodeURIComponent(game.slug)}/descargar`;
   const size = formatSize(game.downloadSize || game.webSize);
   const paragraphs = String(game.description || '').split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -219,8 +245,17 @@ export function renderGame({ game, playUrl, assetVersion, csp } = {}) {
   <a class="textlink back" href="/juegos">${icon('back')}Volver a la estantería</a>
   <header class="game-head">
     <div>
+      ${(game.recentlyUpdated || rating.count || game.genres?.length) ? html`<p class="game-kicker">
+        ${game.recentlyUpdated ? html`<a class="cart-badge cart-badge-inline" href="#novedades">Actualizado</a>` : ''}
+        ${(game.genres || []).map((g) => html`<span class="genre">${g}</span>`)}
+        ${ratingChip(rating)}
+      </p>` : ''}
       <h1 class="display display-game">${game.title}</h1>
       ${game.tagline ? html`<p class="page-sub">${game.tagline}</p>` : ''}
+    </div>
+    <div class="game-head-actions">
+      <button class="pill pill-glass" type="button" data-share data-share-title="${game.title}" data-share-text="${game.tagline || ''}" hidden>${icon('share')}<span>Compartir</span></button>
+      <span class="share-status" role="status" aria-live="polite" data-share-status></span>
     </div>
   </header>
 
@@ -230,6 +265,7 @@ export function renderGame({ game, playUrl, assetVersion, csp } = {}) {
       <div class="screen screen-game" data-screen>
         <div class="screen-off" data-off>
           ${game.coverUrl ? html`<img class="screen-cover" src="${safeUrl(game.coverUrl)}" alt="" width="600" height="800" fetchpriority="high" decoding="async">` : ''}
+          ${game.trailer ? html`<video class="screen-trailer" src="${safeUrl(game.trailer)}" ${game.shots?.[0] ? html`poster="${safeUrl(game.shots[0])}"` : ''} muted loop playsinline autoplay preload="metadata" aria-hidden="true" data-trailer></video>` : ''}
           <a class="abtn abtn-lg" href="${safeUrl(playUrl)}" target="_blank" rel="noopener" data-play="${safeUrl(playUrl)}" data-title="${game.title}">
             <span class="abtn-cap" aria-hidden="true">${icon('play')}</span>
             <span class="abtn-label">Jugar</span>
@@ -253,7 +289,7 @@ export function renderGame({ game, playUrl, assetVersion, csp } = {}) {
       </div>
     </div>
     <div class="player-bar">
-      <p class="player-meta">${[game.hasSeparateDownload ? 'Versión web y de escritorio' : 'Versión web', game.webSize ? `${formatSize(game.webSize)} para jugar` : '', game.updatedAt ? `Actualizado el ${formatDate(game.updatedAt)}` : ''].filter(Boolean).join(' · ')}</p>
+      <p class="player-meta">${[game.hasSeparateDownload ? 'Versión web y de escritorio' : 'Versión web', game.webSize ? `${formatSize(game.webSize)} para jugar` : '', game.lastUpdate ? `Última versión: ${formatDate(`${game.lastUpdate}T12:00:00Z`)}` : (game.updatedAt ? `Actualizado el ${formatDate(game.updatedAt)}` : '')].filter(Boolean).join(' · ')}</p>
       <span class="player-status" role="status" aria-live="polite" data-status></span>
       <a class="pill pill-violet" href="${dl}" download>${icon('download')}${game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar'}${size ? html` <span class="btn-meta">${size}</span>` : ''}</a>
     </div>
@@ -270,19 +306,185 @@ export function renderGame({ game, playUrl, assetVersion, csp } = {}) {
       <dl class="facts">
         <div><dt>Se juega en</dt><dd>El navegador, sin instalar nada</dd></div>
         <div><dt>Descarga</dt><dd>${game.hasDownload ? 'Versión para descargar' : 'Versión web en ZIP'}${size ? ` · ${size}` : ''}</dd></div>
-        ${game.updatedAt ? html`<div><dt>Actualizado</dt><dd><time datetime="${new Date(game.updatedAt).toISOString()}">${formatDate(game.updatedAt)}</time></dd></div>` : ''}
+        ${game.lastUpdate ? html`<div><dt>Última versión</dt><dd><time datetime="${game.lastUpdate}">${formatDate(`${game.lastUpdate}T12:00:00Z`)}</time></dd></div>` : ''}
       </dl>
     </div>
   </section>
+
+  ${game.shots?.length ? gallery(game) : ''}
+
+  <div class="game-columns">
+    ${game.changelog?.length ? changelog(game) : ''}
+    ${ratingPanel(game, rating)}
+  </div>
+
+  <aside class="buzon-cta" aria-label="Buzón">
+    <span class="buzon-cta-icon" aria-hidden="true">${icon('mail')}</span>
+    <p><strong>¿Has encontrado un fallo o se te ocurre algo?</strong> Cuéntamelo en el buzón; no hace falta cuenta.</p>
+    <a class="pill pill-glass" href="/buzon?juego=${encodeURIComponent(game.slug)}">Escribir al buzón</a>
+  </aside>
 </main>`;
+  const ogImage = game.shots?.[0] || game.coverUrl;
   return layout({
     title: game.title,
     description: game.tagline || `Juega a ${game.title} en parologames.`,
+    image: siteOrigin && ogImage ? `${siteOrigin}${ogImage}` : '',
+    url: siteOrigin ? `${siteOrigin}/juegos/${encodeURIComponent(game.slug)}` : '',
+    active: 'juegos',
     scripts: ['site.js', 'player.js'],
     assetVersion,
     csp,
     body,
   }).toString();
+}
+
+/** Screenshot strip; each thumbnail links to the full image, and site.js opens it in a lightbox instead. */
+function gallery(game) {
+  return html`<section class="gallery" aria-labelledby="gallery-title">
+  <h2 class="section-title" id="gallery-title">Capturas</h2>
+  <ul class="gallery-list" role="list" data-gallery>
+    ${game.shots.map((s, i) => html`<li><a class="shot" href="${safeUrl(s)}" data-shot="${i}" aria-label="Captura ${i + 1} de ${game.shots.length}, ampliar">
+      <img src="${safeUrl(s)}" alt="" width="1280" height="720" loading="lazy" decoding="async">
+    </a></li>`)}
+  </ul>
+  <dialog class="lightbox" aria-label="Capturas de ${game.title}" data-lightbox>
+    <img class="lightbox-img" alt="" data-lightbox-img>
+    <p class="lightbox-count" data-lightbox-count></p>
+    <button class="lightbox-btn lightbox-close" type="button" aria-label="Cerrar" data-lightbox-close>${icon('close')}</button>
+    ${game.shots.length > 1 ? html`<button class="lightbox-btn lightbox-prev" type="button" aria-label="Anterior" data-lightbox-prev>${icon('left')}</button>
+    <button class="lightbox-btn lightbox-next" type="button" aria-label="Siguiente" data-lightbox-next>${icon('right')}</button>` : ''}
+  </dialog>
+</section>`;
+}
+
+/** Release notes, newest first: the three latest open, the rest folded. */
+function changelog(game) {
+  const entry = (e) => html`<li class="log-entry">
+    <p class="log-date"><time datetime="${e.date}">${formatDate(`${e.date}T12:00:00Z`)}</time></p>
+    ${e.title ? html`<h3 class="log-title">${e.title}</h3>` : ''}
+    <ul class="log-items">${e.items.map((i) => html`<li>${i}</li>`)}</ul>
+  </li>`;
+  const [first, rest] = [game.changelog.slice(0, 3), game.changelog.slice(3)];
+  return html`<section class="changelog" id="novedades" aria-labelledby="log-title">
+  <h2 class="section-title" id="log-title">Novedades</h2>
+  <ol class="log" role="list">${first.map(entry)}</ol>
+  ${rest.length ? html`<details class="log-more"><summary>Ver ${rest.length} ${rest.length === 1 ? 'versión anterior' : 'versiones anteriores'}</summary><ol class="log" role="list">${rest.map(entry)}</ol></details>` : ''}
+</section>`;
+}
+
+/** Average plus the visitor's own vote (the stars appear with JS; one vote per browser, changeable). */
+function ratingPanel(game, rating) {
+  return html`<section class="rate" aria-labelledby="rate-title" data-rate="${game.slug}">
+  <h2 class="section-title" id="rate-title">Valoraciones</h2>
+  <div class="rate-summary">
+    <p class="rate-avg" data-rate-avg>${rating.count ? formatAvg(rating.avg) : '–'}</p>
+    <div>
+      <p class="rate-stars" aria-hidden="true" data-rate-bar>${[1, 2, 3, 4, 5].map((n) => html`<span class="${rating.count && rating.avg >= n - 0.25 ? 'on' : ''}">★</span>`)}</p>
+      <p class="rate-count" data-rate-count>${rating.count ? `${rating.count} ${rating.count === 1 ? 'voto' : 'votos'}` : 'Todavía no hay votos.'}</p>
+    </div>
+  </div>
+  <div class="rate-mine" data-rate-mine hidden>
+    <p class="rate-label" id="rate-mine-label">Tu valoración</p>
+    <div class="rate-input" role="radiogroup" aria-labelledby="rate-mine-label">
+      ${[1, 2, 3, 4, 5].map((n) => html`<button class="rate-btn" type="button" role="radio" aria-checked="false" aria-label="${n} ${n === 1 ? 'estrella' : 'estrellas'}" data-stars="${n}">★</button>`)}
+    </div>
+    <p class="rate-status" role="status" aria-live="polite" data-rate-status>Sin cuenta: tu voto se guarda en este navegador y puedes cambiarlo.</p>
+  </div>
+</section>`;
+}
+
+/** GET /proximamente — games in progress. */
+export function renderUpcoming({ upcoming = [], assetVersion, csp } = {}) {
+  const body = html`<main id="main" class="page">
+  <header class="page-head">
+    <div>
+      <h1 class="display">Próximamente</h1>
+      <p class="page-sub">Juegos en los que estoy trabajando. Todavía no se pueden jugar.</p>
+    </div>
+  </header>
+  ${upcoming.length
+    ? html`<ul class="upcoming" role="list">${upcoming.map((u) => html`<li class="upcoming-card">
+      <div class="upcoming-art">${u.imageUrl ? html`<img src="${safeUrl(u.imageUrl)}" alt="" width="1280" height="720" loading="lazy" decoding="async">` : html`<span class="upcoming-mono" aria-hidden="true">${[...u.title][0] ?? '?'}</span>`}<span class="upcoming-tag">En desarrollo</span></div>
+      <div class="upcoming-body">
+        <h2 class="upcoming-title">${u.title}</h2>
+        ${u.tagline ? html`<p class="upcoming-line">${u.tagline}</p>` : ''}
+        ${u.description ? String(u.description).split(/\n{2,}/).map((p) => html`<p>${p}</p>`) : ''}
+        ${(u.engine || u.status) ? html`<p class="upcoming-facts">${[u.engine && `Hecho con ${u.engine}`, u.status].filter(Boolean).join(' · ')}</p>` : ''}
+      </div>
+    </li>`)}</ul>`
+    : html`<div class="empty">
+    <div class="empty-slot" aria-hidden="true"><span></span></div>
+    <div class="empty-copy">
+      <h2 class="empty-title">Nada anunciado todavía</h2>
+      <p>Cuando haya un juego nuevo en camino aparecerá aquí. Mientras, <a class="textlink" href="/juegos">la estantería</a> tiene cuatro listos para jugar.</p>
+    </div>
+  </div>`}
+</main>`;
+  return layout({ title: 'Próximamente', description: 'Los juegos que vienen a parologames.', active: 'proximamente', scripts: ['site.js'], assetVersion, csp, body }).toString();
+}
+
+/** GET /buzon — ideas and bug reports, no account. Works without JS (plain form POST). */
+export function renderBuzon({ games = [], values = {}, errors = {}, sent = false, assetVersion, csp } = {}) {
+  const err = (k) => (errors[k] ? html`<p class="field-error" id="err-${k}">${errors[k]}</p>` : '');
+  const body = html`<main id="main" class="page buzon">
+  <header class="page-head">
+    <div>
+      <h1 class="display">Buzón</h1>
+      <p class="page-sub">Ideas, fallos o lo que quieras contarme sobre los juegos. Lo leo todo.</p>
+    </div>
+  </header>
+  ${sent ? html`<div class="notice notice-ok" role="status"><span aria-hidden="true">${icon('check')}</span><div><p><strong>Mensaje enviado. ¡Gracias!</strong></p><p>Si dejaste cómo contactarte, puede que te responda.</p><p><a class="textlink" href="/buzon">Escribir otro</a> · <a class="textlink" href="/juegos">Volver a los juegos</a></p></div></div>` : html`
+  <form class="buzon-form" method="post" action="/buzon" novalidate>
+    ${errors.form ? html`<p class="notice notice-error" role="alert">${errors.form}</p>` : ''}
+    <fieldset class="field">
+      <legend class="field-label">¿Qué es?</legend>
+      <div class="seg">
+        ${Object.entries(FEEDBACK_KINDS).map(([k, label]) => html`<label class="seg-opt"><input type="radio" name="tipo" value="${k}"${(values.kind || 'idea') === k ? html` checked` : ''}><span>${label}</span></label>`)}
+      </div>
+      ${err('kind')}
+    </fieldset>
+    <div class="field">
+      <label class="field-label" for="b-juego">Juego</label>
+      <select id="b-juego" name="juego">
+        <option value="">La web en general</option>
+        ${games.map((g) => html`<option value="${g.slug}"${values.game === g.slug ? html` selected` : ''}>${g.title}</option>`)}
+      </select>
+    </div>
+    <div class="field">
+      <label class="field-label" for="b-msg">Mensaje</label>
+      <textarea id="b-msg" name="mensaje" rows="7" maxlength="2000" required${errors.message ? html` aria-invalid="true" aria-describedby="err-message"` : ''} placeholder="Por ejemplo: en Blitz Kart, el kart se queda atascado en la curva del volcán…">${values.message || ''}</textarea>
+      ${err('message')}
+    </div>
+    <div class="field">
+      <label class="field-label" for="b-contact">Tu nombre o cómo contactarte <span class="muted">(opcional)</span></label>
+      <input id="b-contact" name="contacto" maxlength="120" autocomplete="off" value="${values.contact || ''}">
+      <p class="field-help">Si quieres que te responda. No lo publico en ningún sitio.</p>
+    </div>
+    <div class="hp" aria-hidden="true"><label for="b-sitio">No rellenes esto</label><input id="b-sitio" name="sitio" tabindex="-1" autocomplete="off"></div>
+    <p class="buzon-actions"><button class="pill pill-violet" type="submit">${icon('mail')}Enviar</button><span class="muted">Solo se guarda lo que escribes aquí.</span></p>
+  </form>`}
+</main>`;
+  return layout({ title: 'Buzón', description: 'Manda ideas o avisa de fallos en los juegos de parologames.', active: 'buzon', scripts: ['site.js'], assetVersion, csp, body }).toString();
+}
+
+/** GET /buzon/mensajes — the owner's inbox (behind BUZON_PASSWORD). */
+export function renderBuzonInbox({ items = [], titles = {}, failed = false, backend = 'sqlite', assetVersion, csp } = {}) {
+  const fmt = (t) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }).format(new Date(t));
+  const body = html`<main id="main" class="page buzon">
+  <header class="page-head">
+    <div>
+      <h1 class="display">Mensajes del buzón</h1>
+      <p class="page-sub">${items.length} ${items.length === 1 ? 'mensaje' : 'mensajes'}, del más nuevo al más antiguo.${backend === 'sqlite' ? ' Guardados en el disco del servidor: en Render gratis se borran al reiniciarse.' : ''}</p>
+    </div>
+  </header>
+  ${failed ? html`<p class="notice notice-error" role="alert">No se han podido leer los mensajes. Prueba otra vez en un rato.</p>` : ''}
+  ${items.length ? html`<ol class="inbox" role="list">${items.map((m) => html`<li class="inbox-item">
+    <p class="inbox-meta"><span class="inbox-kind kind-${m.kind}">${FEEDBACK_KINDS[m.kind] ?? m.kind}</span>${m.game ? html`<span>${titles[m.game] ?? m.game}</span>` : html`<span>La web</span>`}<time>${fmt(m.at)}</time></p>
+    <p class="inbox-msg">${m.message}</p>
+    ${m.contact ? html`<p class="inbox-contact">De: ${m.contact}</p>` : ''}
+  </li>`)}</ol>` : (failed ? '' : html`<p class="muted">Todavía no ha llegado ningún mensaje.</p>`)}
+</main>`;
+  return layout({ title: 'Mensajes del buzón', noindex: true, scripts: [], assetVersion, csp, body }).toString();
 }
 
 const ERRORS = {

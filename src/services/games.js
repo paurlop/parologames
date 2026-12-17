@@ -12,6 +12,10 @@ export const ID_RE = /^[a-f0-9]{16}$/;
 export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
 export const COVER_FILE_RE = /^[a-f0-9]{32}\.(png|jpg|webp)$/;
 const DOWNLOAD_FILE_RE = /^[a-f0-9]{32}\.zip$/;
+export const MEDIA_FILE_RE = /^[a-f0-9]{32}\.(png|jpg|webp|mp4)$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Días que un juego lleva la etiqueta «Actualizado» después de su última nota de versión. */
+export const UPDATED_DAYS = 14;
 const BUILD_DIR_RE = /^[a-f0-9]{16}\/v[a-z0-9]{6,20}$/;
 const MB = 1024 * 1024;
 
@@ -33,7 +37,25 @@ export function slugify(title) {
 }
 
 const SELECT_COLS = `id, slug, title, tagline, description, cover_file, build_dir, download_file, download_size,
-  web_zip_file, web_zip_size, web_size, status, featured, created_at, updated_at`;
+  web_zip_file, web_zip_size, web_size, status, featured, created_at, updated_at, meta_json`;
+
+const mediaUrl = (f) => (typeof f === 'string' && MEDIA_FILE_RE.test(f) ? `/media/extra/${f}` : null);
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+/** Datos extra del juego (capturas, tráiler, géneros, notas de versión), saneados. */
+export function parseMeta(json) {
+  let m = {};
+  try { m = JSON.parse(json || '{}') || {}; } catch { m = {}; }
+  const genres = (Array.isArray(m.genres) ? m.genres : []).map((g) => str(g, 30)).filter(Boolean).slice(0, 6);
+  const shots = (Array.isArray(m.shots) ? m.shots : []).map(mediaUrl).filter(Boolean).slice(0, 12);
+  const changelog = (Array.isArray(m.changelog) ? m.changelog : [])
+    .filter((e) => e && DATE_RE.test(e.date))
+    .map((e) => ({ date: e.date, title: str(e.title, 80), items: (Array.isArray(e.items) ? e.items : []).map((i) => str(i, 300)).filter(Boolean).slice(0, 20) }))
+    .filter((e) => e.items.length)
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    .slice(0, 60);
+  return { genres, shots, trailer: mediaUrl(m.trailer), changelog };
+}
 
 /** Objeto `game` para las vistas: nunca contiene rutas de disco. */
 export function toView(row) {
@@ -54,7 +76,14 @@ export function toView(row) {
     featured: Boolean(row.featured),
     createdAt: new Date(Number(row.created_at)).toISOString(),
     updatedAt: new Date(Number(row.updated_at)).toISOString(),
+    ...withUpdated(parseMeta(row.meta_json)),
   };
+}
+
+function withUpdated(meta) {
+  const last = meta.changelog[0]?.date ?? null;
+  const age = last ? (Date.now() - Date.parse(`${last}T12:00:00Z`)) / 86_400_000 : Infinity;
+  return { ...meta, lastUpdate: last, recentlyUpdated: age >= -1 && age <= UPDATED_DAYS };
 }
 
 function createCache(ttlMs) {
@@ -100,6 +129,9 @@ export function createGameService({ db, config, logger }) {
     insert: db.prepare(`INSERT INTO games (id, slug, title, tagline, description, cover_file, build_dir, download_file, download_size,
       web_zip_file, web_zip_size, web_size, status, featured, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`),
+    setMeta: db.prepare('UPDATE games SET meta_json = ? WHERE id = ?'),
+    kvGet: db.prepare('SELECT value FROM site_kv WHERE key = ?'),
+    kvSet: db.prepare('INSERT INTO site_kv (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value'),
     update: db.prepare(`UPDATE games SET title = ?, tagline = ?, description = ?, cover_file = ?, build_dir = ?, download_file = ?,
       download_size = ?, web_zip_file = ?, web_zip_size = ?, web_size = ?, status = ?, featured = ?, updated_at = ? WHERE id = ?`),
     unfeatureOthers: db.prepare('UPDATE games SET featured = 0 WHERE featured = 1 AND id <> ?'),
@@ -199,6 +231,21 @@ export function createGameService({ db, config, logger }) {
       return cache.get(`cover:${file}`, () => st.coverOwner.get(file)?.status ?? null);
     },
     coverPath: (file) => abs.cover(file),
+    /** Capturas y tráilers del catálogo: nombre por hash, públicos. */
+    mediaPath: (file) => (MEDIA_FILE_RE.test(file) ? path.join(P.media, file) : null),
+
+    /** Juegos en desarrollo para /proximamente (los escribe build-catalog). */
+    upcoming() {
+      return cache.get('upcoming', () => {
+        let list = [];
+        try { list = JSON.parse(st.kvGet.get('upcoming')?.value || '[]'); } catch { list = []; }
+        return (Array.isArray(list) ? list : []).filter((u) => u && str(u.title, 80)).slice(0, 24).map((u) => ({
+          title: str(u.title, 80), tagline: str(u.tagline, 200), description: str(u.description, 2000),
+          engine: str(u.engine, 40), status: str(u.status, 60), imageUrl: mediaUrl(u.image),
+        }));
+      });
+    },
+    setUpcoming(list) { st.kvSet.run('upcoming', JSON.stringify(list ?? [])); cache.clear(); },
 
     adminList() { return st.all.all().map(toView); },
     adminGet(id) { return ID_RE.test(id) ? toView(st.byId.get(id)) : null; },
@@ -302,11 +349,12 @@ export function createGameService({ db, config, logger }) {
     /**
      * Inserta un juego cuyos archivos ya están en su sitio (seed-demo).
      */
-    insertPrepared({ id, title, tagline, description, coverFile, buildDir, downloadFile = null, downloadSize = null, webZipFile, webZipSize, webSize, status = 'published', featured = false, createdAt }) {
+    insertPrepared({ id, title, tagline, description, coverFile, buildDir, downloadFile = null, downloadSize = null, webZipFile, webZipSize, webSize, status = 'published', featured = false, createdAt, meta = null }) {
       const now = createdAt ?? Date.now();
       transaction(db, () => {
         if (featured) st.unfeatureOthers.run(id);
         st.insert.run(id, uniqueSlug(title), title, tagline, description, coverFile, buildDir, downloadFile, downloadSize, webZipFile, webZipSize, webSize, status, featured ? 1 : 0, now, now);
+        if (meta) st.setMeta.run(JSON.stringify(meta), id);
       });
       cache.clear();
     },

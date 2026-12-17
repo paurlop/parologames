@@ -20,5 +20,8 @@ export function createLimiters(config, onLimit) {
     }),
     download: rateLimit({ ...base, windowMs: 10 * 60_000, limit: config.rate.downloadsPer10Min }),
     upload: rateLimit({ ...base, windowMs: 60 * 60_000, limit: config.rate.uploadsPerHour }),
+    rating: rateLimit({ ...base, windowMs: 10 * 60_000, limit: config.rate.ratingsPer10Min ?? 30 }),
+    feedback: rateLimit({ ...base, windowMs: 60 * 60_000, limit: config.rate.feedbackPerHour ?? 6 }),
+    buzonLogin: rateLimit({ ...base, windowMs: 15 * 60_000, limit: 10, skipSuccessfulRequests: true }),
   };
 }

@@ -32,6 +32,15 @@ services:
         value: https://parologames.onrender.com
       - key: GAMES_ORIGIN
         value: https://parologames-juegos.onrender.com
+      # Valoraciones y buzón: sin Upstash se guardan en el disco, que en el plan gratuito se borra al reiniciar.
+      # Crea una base de datos Redis gratis en upstash.com y pega aquí su REST URL y su REST TOKEN.
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      # Contraseña para leer los mensajes del buzón en /buzon/mensajes (10+ caracteres).
+      - key: BUZON_PASSWORD
+        sync: false
 
   - type: web
     name: parologames-juegos

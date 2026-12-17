@@ -69,6 +69,34 @@ const MIGRATIONS = [
     updated_at INTEGER NOT NULL
   ) STRICT;
   `,
+  // 2 — capturas, tráiler, notas de versión y géneros (meta_json); valoraciones, buzón y datos sueltos del sitio
+  `
+  ALTER TABLE games ADD COLUMN meta_json TEXT NOT NULL DEFAULT '{}';
+
+  CREATE TABLE ratings (
+    game_id TEXT NOT NULL,
+    voter TEXT NOT NULL,
+    stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+    at INTEGER NOT NULL,
+    PRIMARY KEY (game_id, voter)
+  ) STRICT;
+
+  CREATE TABLE feedback (
+    id INTEGER PRIMARY KEY,
+    at INTEGER NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('idea','fallo','otro')),
+    game TEXT NOT NULL DEFAULT '',
+    message TEXT NOT NULL,
+    contact TEXT NOT NULL DEFAULT '',
+    ip_hash TEXT
+  ) STRICT;
+  CREATE INDEX feedback_at ON feedback (at DESC);
+
+  CREATE TABLE site_kv (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  ) STRICT;
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

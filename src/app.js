@@ -133,7 +133,9 @@ export function createApp({ db, config, logger }) {
   app.use((req, res, next) => {
     const p = req.path;
     const inAdmin = p === config.adminPath || p.startsWith(config.adminPath + '/');
-    if (!inAdmin && req.method !== 'GET' && req.method !== 'HEAD') {
+    // Únicas escrituras públicas: valorar un juego y el buzón (comprueban el origen y tienen límite propio).
+    const publicPost = req.method === 'POST' && (p === '/buzon' || /^\/juegos\/[a-z0-9-]{1,80}\/valorar$/.test(p));
+    if (!inAdmin && !publicPost && req.method !== 'GET' && req.method !== 'HEAD') {
       res.set('Allow', 'GET, HEAD');
       return next(Object.assign(new Error('method not allowed'), { status: 405 }));
     }

@@ -1,5 +1,6 @@
 // Servicios compartidos por la app del sitio y la del origen de juegos (misma BD, misma caché).
 import { createGameService } from './services/games.js';
+import { createCommunity } from './services/community.js';
 import { createAudit, hashIp, hashUa } from './services/audit.js';
 import { createSessionStore } from './security/sessions.js';
 import { createPreSessionCsrf } from './security/csrf.js';
@@ -20,6 +21,7 @@ export function getContext({ db, config, logger }) {
     logger: log,
     state: { shuttingDown: false },
     games: createGameService({ db, config, logger: log }),
+    community: createCommunity({ db, config }),
     sessions: createSessionStore({ db, config }),
     audit: createAudit({ db, logger: log }),
     preCsrf: createPreSessionCsrf(config),

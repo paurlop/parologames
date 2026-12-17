@@ -220,7 +220,7 @@ describe('QA e2e: owner journey', () => {
     }
     const p1 = await timed('/juegos p1', `${app.site}/juegos`);
     const p2 = await timed('/juegos p2', `${app.site}/juegos?pagina=2`);
-    const carts = (b) => b.match(/<li class="cart-slot">/g)?.length ?? 0;
+    const carts = (b) => b.match(/<li class="cart-slot"[\s>]/g)?.length ?? 0;
     assert.equal(p1.status, 200);
     assert.equal(carts(p1.body), 24);
     assert.match(p1.body, /Página 1 de 2/);
