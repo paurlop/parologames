@@ -33,8 +33,9 @@ ${variant === 'admin'
 <meta name="theme-color" content="#c9cacd" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#25272c" media="(prefers-color-scheme: dark)">`
   : html`<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#1e1e22">`}
+<meta name="theme-color" content="#090a0f">`}
 <link rel="preload" href="${asset('fonts/archivo.woff2')}" as="font" type="font/woff2" crossorigin>
+${variant === 'site' ? html`<link rel="preload" href="${asset('fonts/space-grotesk.woff2')}" as="font" type="font/woff2" crossorigin>` : ''}
 ${variant === 'splash' ? html`<link rel="preload" href="${asset('fonts/archivo-italic.woff2')}" as="font" type="font/woff2" crossorigin>` : ''}
 ${variant === 'splash' && csp.nonce
   ? html`<script nonce="${csp.nonce}">try{if(sessionStorage.getItem('parolo:booted'))document.documentElement.classList.add('booted')}catch(e){}</script>`
@@ -62,7 +63,13 @@ function siteHeader(variant, active = '') {
   return html`<header class="topbar">
   <a class="wordmark" href="/" aria-label="parologames, inicio"><span class="wm-parolo">parolo</span><span class="wm-games">games</span></a>
   ${variant === 'site'
-    ? html`<nav class="topnav" aria-label="Principal">${NAV.map(([href, text, key]) => html`<a class="topbar-link${key === active ? ' is-on' : ''}" href="${href}"${key === active ? html` aria-current="page"` : ''}>${text}</a>`)}<span class="led led-on" aria-hidden="true"></span></nav>`
+    ? html`<nav class="topnav" aria-label="Principal">${NAV.map(([href, text, key]) => html`<a class="topbar-link${key === active ? ' is-on' : ''}" href="${href}"${key === active ? html` aria-current="page"` : ''}>${text}</a>`)}</nav>
+  <form class="quick-search" role="search" action="/juegos" method="get" data-search>
+    <label class="visually-hidden" for="q">Buscar juegos</label>
+    ${icon('search')}
+    <input id="q" name="q" type="search" placeholder="Buscar juegos" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="search" data-search-input>
+    <kbd class="quick-search-key" aria-hidden="true">/</kbd>
+  </form>`
     : html`<span class="led" aria-hidden="true"></span>`}
 </header>`;
 }

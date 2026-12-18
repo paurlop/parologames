@@ -114,21 +114,23 @@ function arrivalCard(game, i) {
 export function renderCatalog({ games = [], page = 1, totalPages = 1, total, ratings = {}, upcomingCount = 0, assetVersion, csp } = {}) {
   const count = Number.isFinite(total) ? total : games.length;
   const featured = page === 1 ? games.find((g) => g.featured) : null;
-  const body = html`<main id="main" class="page">
-  <header class="page-head page-head-shelf${featured ? ' page-head-hero' : ''}">
-    <div>
-      <h1 class="display">Juegos</h1>
-      <p class="page-sub">Elige un cartucho para jugar en el navegador o descargarlo.</p>
-    </div>
-    <p class="count-pill"><span class="count-num">${String(count).padStart(2, '0')}</span> ${count === 1 ? 'cartucho' : 'cartuchos'}</p>
-  </header>
+  const body = html`<main id="main" class="page page-catalog${featured ? ' has-feature' : ''}">
   ${featured ? featureSlot(featured, games) : ''}
-  ${featured && games.length ? html`<h2 class="section-title shelf-title">Toda la estantería</h2>` : ''}
-  ${games.length > 1 ? filterBar(games) : ''}
-  ${games.length ? shelf(games, { eagerCount: 4, headingLevel: featured ? 3 : 2, ratings }) : emptyShelf()}
-  <p class="filter-empty" data-filter-empty hidden>Ningún cartucho encaja con ese filtro. <button class="textlink" type="button" data-filter-reset>Ver todos</button></p>
-  ${totalPages > 1 ? pager(page, totalPages) : ''}
-  ${upcomingCount ? html`<p class="shelf-more"><a class="textlink" href="/proximamente">Ver lo que viene: ${upcomingCount} ${upcomingCount === 1 ? 'juego' : 'juegos'} en desarrollo ${icon('right')}</a></p>` : ''}
+  <section class="shelf-sec" aria-labelledby="shelf-title">
+    <header class="shelf-head">
+      <div>
+        <p class="shelf-kicker">${featured ? 'Toda la estantería' : 'Catálogo'}</p>
+        <h1 class="shelf-h" id="shelf-title">Juegos</h1>
+        <p class="page-sub">Juega en el navegador o descarga la versión de escritorio.</p>
+      </div>
+      <p class="count-pill"><span class="count-num">${String(count).padStart(2, '0')}</span> ${count === 1 ? 'juego' : 'juegos'}</p>
+    </header>
+    ${games.length > 1 ? filterBar(games) : ''}
+    ${games.length ? shelf(games, { eagerCount: 5, headingLevel: 2, ratings }) : emptyShelf()}
+    <p class="filter-empty" data-filter-empty hidden>Ningún juego encaja con esa búsqueda. <button class="textlink" type="button" data-filter-reset>Ver todos</button></p>
+    ${totalPages > 1 ? pager(page, totalPages) : ''}
+    ${upcomingCount ? html`<p class="shelf-more"><a class="textlink" href="/proximamente">Ver lo que viene: ${upcomingCount} ${upcomingCount === 1 ? 'juego' : 'juegos'} en desarrollo ${icon('right')}</a></p>` : ''}
+  </section>
 </main>`;
   return layout({
     title: page > 1 ? `Juegos, página ${page}` : 'Juegos',
@@ -171,50 +173,53 @@ function heroData(game) {
     href,
     canDl,
     dlLabel: game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar',
-    sub: lede(game.description),
+    sub: lede(game.description) || game.tagline || '',
+    bg: game.heroShot ? safeUrl(game.heroShot) : '',
+    genres: (game.genres || []).slice(0, 3),
   };
 }
 
-/** The featured game as an editorial hero: the title set huge behind a floating glass cartridge, and a cartridge switcher. */
+const firstLetter = (t) => [...String(t).trim()][0] ?? '?';
+
+/** The featured game, full bleed: its art as a panoramic backdrop, the copy on the left, the boxed game floating on the right
+ *  and a compact switcher (with an auto-advance progress bar) at the bottom right. */
 function featureSlot(game, games = []) {
   const d = heroData(game);
   const picks = [game, ...games.filter((g) => g.id !== game.id)].slice(0, 4);
   return html`<section class="feature" aria-labelledby="feature-title" data-hero>
-  <p class="hero-word" aria-hidden="true" data-hero-word>${game.title}</p>
-  <div class="hero-stage${game.trailer ? ' has-trailer' : ''}" aria-hidden="true" data-hero-stage>
-    <div class="hero-screen" data-hero-screen${game.trailer ? '' : html` hidden`}>
-      <video class="hero-video" muted loop playsinline autoplay preload="metadata" data-hero-video
-        ${game.trailer ? html`src="${safeUrl(game.trailer)}"` : ''} ${game.shots?.[0] ? html`poster="${safeUrl(game.shots[0])}"` : ''}></video>
-      <span class="hero-screen-tag">Tráiler</span>
-    </div>
-    <div class="hero-cart" data-hero-cart>
-      <span class="hero-cart-grip"></span>
-      <div class="hero-cart-label">
-        ${game.coverUrl
-          ? html`<img src="${safeUrl(game.coverUrl)}" alt="" width="600" height="800" fetchpriority="high" decoding="async" data-hero-img>`
-          : html`<span class="hero-cart-mono" data-hero-mono>${[...String(game.title).trim()][0] ?? '?'}</span>`}
-      </div>
-      <span class="hero-cart-foot">parolo</span>
-    </div>
+  <div class="hero-bg" aria-hidden="true">
+    ${d.bg ? html`<img class="hero-bg-img" src="${d.bg}" alt="" width="1280" height="720" fetchpriority="high" decoding="async" data-hero-bg>` : html`<img class="hero-bg-img" alt="" hidden data-hero-bg>`}
+    <video class="hero-bg-video" muted loop playsinline preload="none" data-hero-video${game.trailer ? html` data-src="${safeUrl(game.trailer)}"` : ''}></video>
   </div>
-  <div class="hero-copy">
-    <h2 class="hero-name" id="feature-title" data-hero-title>${game.title}</h2>
-    ${game.tagline ? html`<p class="hero-headline" data-hero-tag>${game.tagline}</p>` : html`<p class="hero-headline" data-hero-tag hidden></p>`}
-    ${d.sub ? html`<p class="hero-sub" data-hero-sub>${d.sub}</p>` : html`<p class="hero-sub" data-hero-sub hidden></p>`}
-    <p class="hero-actions">
-      <a class="pill pill-white" href="${d.href}" data-hero-play>${icon('play')}Jugar ahora</a>
-      ${d.canDl ? html`<a class="pill pill-glass" href="${d.href}/descargar" download data-hero-dl>${icon('download')}<span>${d.dlLabel}</span></a>` : ''}
-    </p>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="hero-badge"><span class="hero-badge-dot" aria-hidden="true"></span>Juego destacado</p>
+      <h2 class="hero-title" id="feature-title" data-hero-title>${game.title}</h2>
+      <p class="hero-genres" data-hero-genres${d.genres.length ? '' : html` hidden`}>${d.genres.map((g) => html`<span class="hero-genre">${g}</span>`)}</p>
+      <p class="hero-sub" data-hero-sub${d.sub ? '' : html` hidden`}>${d.sub}</p>
+      <p class="hero-actions">
+        <a class="pill pill-accent" href="${d.href}" data-hero-play>${icon('play')}Jugar ahora</a>
+        ${d.canDl ? html`<a class="pill pill-glass" href="${d.href}/descargar" download data-hero-dl>${icon('download')}<span>${d.dlLabel}</span></a>` : ''}
+      </p>
+    </div>
+    <div class="hero-box" aria-hidden="true" data-hero-cart>
+      <div class="hero-box-case">
+        ${game.coverUrl
+          ? html`<img src="${safeUrl(game.coverUrl)}" alt="" width="600" height="800" decoding="async" data-hero-img>`
+          : html`<span class="hero-box-mono">${firstLetter(game.title)}</span>`}
+      </div>
+    </div>
   </div>
   ${picks.length > 1
-    ? html`<div class="hero-switch" role="group" aria-label="Cambiar cartucho">
-    <p class="hero-switch-title">Cambiar cartucho</p>
-    <ul class="hero-thumbs" role="list">
+    ? html`<div class="hero-switch" role="group" aria-label="Cambiar de juego destacado">
+    <ul class="hero-cards" role="list">
       ${picks.map((g, i) => {
         const x = heroData(g);
-        return html`<li><a class="hero-thumb${i === 0 ? ' is-on' : ''}" href="${x.href}" aria-label="${g.title}"${i === 0 ? html` aria-current="true"` : ''}
-          data-pick data-title="${g.title}" data-tag="${g.tagline || ''}" data-sub="${x.sub}" data-href="${x.href}" data-cover="${g.coverUrl ? safeUrl(g.coverUrl) : ''}" data-dl="${x.canDl ? x.dlLabel : ''}" data-trailer="${g.trailer ? safeUrl(g.trailer) : ''}" data-poster="${g.shots?.[0] ? safeUrl(g.shots[0]) : ''}">
-          ${g.coverUrl ? html`<img src="${safeUrl(g.coverUrl)}" alt="" width="60" height="80" loading="lazy" decoding="async">` : html`<span>${[...String(g.title).trim()][0] ?? '?'}</span>`}
+        return html`<li><a class="hero-card${i === 0 ? ' is-on' : ''}" href="${x.href}"${i === 0 ? html` aria-current="true"` : ''}
+          data-pick data-title="${g.title}" data-sub="${x.sub}" data-href="${x.href}" data-cover="${g.coverUrl ? safeUrl(g.coverUrl) : ''}" data-dl="${x.canDl ? x.dlLabel : ''}" data-trailer="${g.trailer ? safeUrl(g.trailer) : ''}" data-bg="${x.bg}" data-genres="${x.genres.join('|')}">
+          <span class="hero-card-art">${g.coverUrl ? html`<img src="${safeUrl(g.coverUrl)}" alt="" width="60" height="80" decoding="async">` : firstLetter(g.title)}</span>
+          <span class="hero-card-text"><span class="hero-card-title">${g.title}</span><span class="hero-card-genre">${x.genres[0] || 'Juego'}</span></span>
+          <span class="hero-card-bar" aria-hidden="true"><span></span></span>
         </a></li>`;
       })}
     </ul>

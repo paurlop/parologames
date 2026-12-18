@@ -93,76 +93,114 @@
     });
   }
 
-  // ---- Catalogue hero: «Cambiar cartucho» swaps the featured game without leaving the page. ----
+  // ---- Catalogue hero: the switcher swaps the featured game in place and advances on its own every few seconds. ----
   const hero = document.querySelector('[data-hero]');
   if (hero) {
     const $ = (sel) => hero.querySelector(sel);
+    const picks = [...hero.querySelectorAll('[data-pick]')];
+    const video = $('[data-hero-video]');
+    const bg = $('[data-hero-bg]');
+    const ROTATE_MS = 9000;
     const setText = (el, text) => { if (!el) return; el.textContent = text; el.hidden = !text; };
+
+    // The trailer plays muted behind the copy; with reduced motion only the still image is shown.
+    const loadVideo = (src) => {
+      if (!video) return;
+      hero.classList.remove('is-playing');
+      if (!src || calm.matches) { video.removeAttribute('src'); video.load(); return; }
+      video.src = src;
+      video.play().catch(() => {});
+    };
+    video?.addEventListener('playing', () => hero.classList.add('is-playing'));
+    loadVideo(video?.dataset.src || '');
+
+    const swap = (pick) => {
+      const d = pick.dataset;
+      setText($('[data-hero-title]'), d.title);
+      setText($('[data-hero-sub]'), d.sub);
+      const gEl = $('[data-hero-genres]');
+      if (gEl) {
+        const list = (d.genres || '').split('|').filter(Boolean);
+        gEl.replaceChildren(...list.map((g) => { const s = document.createElement('span'); s.className = 'hero-genre'; s.textContent = g; return s; }));
+        gEl.hidden = !list.length;
+      }
+      const play = $('[data-hero-play]');
+      if (play) play.href = d.href;
+      const dl = $('[data-hero-dl]');
+      if (dl) {
+        dl.hidden = !d.dl;
+        dl.href = `${d.href}/descargar`;
+        const t = dl.querySelector('span');
+        if (t) t.textContent = d.dl || 'Descargar';
+      }
+      if (bg) {
+        if (d.bg) { bg.src = d.bg; bg.hidden = false; } else { bg.removeAttribute('src'); bg.hidden = true; }
+      }
+      const box = $('.hero-box-case');
+      if (box) {
+        box.replaceChildren();
+        if (d.cover) {
+          const img = new Image();
+          img.src = d.cover; img.alt = ''; img.width = 600; img.height = 800; img.decoding = 'async';
+          box.append(img);
+        } else {
+          const m = document.createElement('span');
+          m.className = 'hero-box-mono';
+          m.textContent = [...d.title.trim()][0] || '?';
+          box.append(m);
+        }
+      }
+      loadVideo(d.trailer);
+      picks.forEach((p) => {
+        const on = p === pick;
+        p.classList.toggle('is-on', on);
+        if (on) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+      });
+    };
+    const show = (pick) => {
+      if (!pick || pick.classList.contains('is-on')) return;
+      if (calm.matches) { swap(pick); return; }
+      hero.classList.add('is-swapping');
+      setTimeout(() => { swap(pick); hero.classList.remove('is-swapping'); restart(); }, 280);
+    };
+
+    // Auto-advance: the active card's bar fills up, then the next game comes in. Paused while the pointer or focus is
+    // inside the hero, when the tab is hidden, and never with reduced motion.
+    let timer = 0;
+    const paused = () => calm.matches || document.hidden || hero.matches(':hover') || hero.contains(document.activeElement);
+    const restart = () => {
+      clearTimeout(timer);
+      hero.classList.remove('is-ticking');
+      if (picks.length < 2 || paused()) return;
+      void hero.offsetWidth; // restart the CSS progress animation
+      hero.style.setProperty('--rotate', `${ROTATE_MS}ms`);
+      hero.classList.add('is-ticking');
+      timer = setTimeout(() => {
+        const i = picks.findIndex((p) => p.classList.contains('is-on'));
+        show(picks[(i + 1) % picks.length]);
+      }, ROTATE_MS);
+    };
     hero.addEventListener('click', (e) => {
       const pick = e.target instanceof Element ? e.target.closest('[data-pick]') : null;
       if (!pick || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
-      if (pick.classList.contains('is-on')) return;
-      const d = pick.dataset;
-      const swap = () => {
-        setText($('[data-hero-word]'), d.title);
-        setText($('[data-hero-title]'), d.title);
-        setText($('[data-hero-tag]'), d.tag);
-        setText($('[data-hero-sub]'), d.sub);
-        const play = $('[data-hero-play]');
-        if (play) play.href = d.href;
-        const dl = $('[data-hero-dl]');
-        if (dl) {
-          dl.hidden = !d.dl;
-          dl.href = `${d.href}/descargar`;
-          const t = dl.querySelector('span');
-          if (t) t.textContent = d.dl || 'Descargar';
-        }
-        const label = $('.hero-cart-label');
-        if (label) {
-          label.replaceChildren();
-          if (d.cover) {
-            const img = new Image();
-            img.src = d.cover; img.alt = ''; img.width = 600; img.height = 800; img.decoding = 'async';
-            label.append(img);
-          } else {
-            const m = document.createElement('span');
-            m.className = 'hero-cart-mono';
-            m.textContent = [...d.title.trim()][0] || '?';
-            label.append(m);
-          }
-        }
-        const screen = $('[data-hero-screen]');
-        const video = $('[data-hero-video]');
-        if (screen && video) {
-          screen.hidden = !d.trailer;
-          $('[data-hero-stage]')?.classList.toggle('has-trailer', !!d.trailer);
-          if (d.trailer) {
-            video.poster = d.poster || '';
-            video.src = d.trailer;
-            if (!calm.matches) video.play().catch(() => {});
-          } else {
-            video.removeAttribute('src'); video.load();
-          }
-        }
-        hero.querySelectorAll('[data-pick]').forEach((p) => {
-          const on = p === pick;
-          p.classList.toggle('is-on', on);
-          if (on) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
-        });
-      };
-      if (calm.matches) { swap(); return; }
-      hero.classList.add('is-swapping');
-      setTimeout(() => { swap(); hero.classList.remove('is-swapping'); }, 260);
+      show(pick);
     });
+    hero.addEventListener('pointerenter', restart);
+    hero.addEventListener('pointerleave', () => setTimeout(restart, 0));
+    hero.addEventListener('focusin', restart);
+    hero.addEventListener('focusout', () => setTimeout(restart, 0));
+    document.addEventListener('visibilitychange', restart);
+    calm.addEventListener?.('change', restart);
+    restart();
   }
 
   // ---- Shelf → game page: the clicked cartridge is pushed in, and its label morphs into the console's label. ----
   document.addEventListener('click', (e) => {
-    const cart = e.target instanceof Element ? e.target.closest('a.cart') : null;
+    const cart = e.target instanceof Element ? e.target.closest('a.cart, a.poster') : null;
     if (!cart || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
     cart.classList.add('is-inserting');
-    const lbl = cart.querySelector('.label');
+    const lbl = cart.querySelector('.label, .poster-art');
     if (lbl) lbl.style.viewTransitionName = 'cart-label';
   });
   const local = {
@@ -171,7 +209,7 @@
   };
 
   // ---- Trailers: muted loops that respect reduced motion and stop when off screen. ----
-  const videos = [...document.querySelectorAll('video[data-hero-video], video[data-trailer]')];
+  const videos = [...document.querySelectorAll('video[data-trailer]')];
   if (videos.length) {
     const sync = () => videos.forEach((v) => { if (calm.matches) { v.pause(); v.removeAttribute('autoplay'); } });
     sync();
@@ -215,34 +253,68 @@
     }
   }
 
-  // ---- Shelf filters (genre / how it is played). ----
+  // ---- Shelf filters (genre / how it is played) and the quick search in the top bar. ----
+  const searchForm = document.querySelector('[data-search]');
+  const searchInput = document.querySelector('[data-search-input]');
+  const shelfSlots = [...document.querySelectorAll('[data-shelf] .cart-slot')];
   const filters = document.querySelector('[data-filters]');
-  if (filters) {
-    filters.hidden = false;
-    const slots = [...document.querySelectorAll('[data-shelf] .cart-slot')];
+  const fold = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (shelfSlots.length) {
     const empty = document.querySelector('[data-filter-empty]');
-    const apply = (key) => {
+    const state = { key: '', q: '' };
+    const apply = () => {
       let shown = 0;
-      for (const s of slots) {
+      const q = fold(state.q).trim();
+      for (const s of shelfSlots) {
         const genres = (s.dataset.genres || '').split('|');
-        const ok = !key || key === 'web' || (key === 'desktop' ? s.dataset.desktop === '1' : genres.includes(key.slice(2)));
+        const byKey = !state.key || state.key === 'web' || (state.key === 'desktop' ? s.dataset.desktop === '1' : genres.includes(state.key.slice(2)));
+        const byQ = !q || fold(`${s.dataset.title} ${genres.join(' ')} ${s.querySelector('.poster-tag')?.textContent || ''}`).includes(q);
+        const ok = byKey && byQ;
         s.hidden = !ok;
         if (ok) shown++;
       }
       if (empty) empty.hidden = shown > 0;
-      filters.querySelectorAll('[data-filter]').forEach((b) => {
-        const on = b.dataset.filter === key;
+      filters?.querySelectorAll('[data-filter]').forEach((b) => {
+        const on = b.dataset.filter === state.key;
         b.classList.toggle('is-on', on);
         b.setAttribute('aria-pressed', String(on));
       });
     };
-    filters.addEventListener('click', (e) => {
-      const b = e.target instanceof Element ? e.target.closest('[data-filter]') : null;
-      if (!b) return;
-      const key = b.dataset.filter;
-      apply(b.classList.contains('is-on') && key ? '' : key);
+    if (filters) {
+      filters.hidden = false;
+      filters.addEventListener('click', (e) => {
+        const b = e.target instanceof Element ? e.target.closest('[data-filter]') : null;
+        if (!b) return;
+        const key = b.dataset.filter;
+        state.key = b.classList.contains('is-on') && key ? '' : key;
+        apply();
+      });
+    }
+    document.querySelector('[data-filter-reset]')?.addEventListener('click', () => {
+      state.key = ''; state.q = '';
+      if (searchInput) searchInput.value = '';
+      apply();
     });
-    document.querySelector('[data-filter-reset]')?.addEventListener('click', () => apply(''));
+    if (searchForm && searchInput) {
+      const initial = new URLSearchParams(location.search).get('q') || '';
+      if (initial) { searchInput.value = initial.slice(0, 60); state.q = searchInput.value; apply(); }
+      searchInput.addEventListener('input', () => { state.q = searchInput.value; apply(); });
+      searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.q = searchInput.value; apply();
+        document.querySelector('.shelf-sec')?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
+  }
+  // «/» jumps to the search box from anywhere (outside text fields).
+  if (searchInput) {
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.isContentEditable || t.closest('input, textarea, select'))) return;
+      e.preventDefault();
+      searchInput.focus();
+    });
   }
 
   // ---- Share: native sheet on phones, copy the link elsewhere. ----

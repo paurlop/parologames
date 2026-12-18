@@ -58,18 +58,28 @@ export function ratingChip(rating, { compact = false } = {}) {
   return html`<span class="rating-chip" aria-label="${formatAvg(rating.avg)} de 5 estrellas, ${votes}"><span class="rating-star" aria-hidden="true">★</span>${formatAvg(rating.avg)}${compact ? '' : html`<small> · ${votes}</small>`}</span>`;
 }
 
-/** One cartridge on the shelf. The whole cartridge is the link; its label title is the heading. */
+const POSTER_TITLE = {
+  h2: (t) => html`<h2 class="poster-title">${t}</h2>`,
+  h3: (t) => html`<h3 class="poster-title">${t}</h3>`,
+};
+
+/** One game on the shelf: a 3:4 poster with the art edge to edge and the title over a frosted strip. The whole card is the link. */
 export function cartridge(game, { eager = false, headingLevel = 3, rating = null } = {}) {
-  return html`<li class="cart-slot" data-slug="${game.slug}" data-genres="${(game.genres || []).join('|')}"${game.hasSeparateDownload ? html` data-desktop="1"` : ''}>
+  const genres = game.genres || [];
+  return html`<li class="cart-slot" data-slug="${game.slug}" data-title="${String(game.title).toLowerCase()}" data-genres="${genres.join('|')}"${game.hasSeparateDownload ? html` data-desktop="1"` : ''}>
   ${game.recentlyUpdated ? html`<span class="cart-badge">Actualizado</span>` : ''}
-  <a class="cart" href="/juegos/${encodeURIComponent(game.slug)}" data-cart="${game.id}">
-    <span class="cart-grip" aria-hidden="true"></span>
-    ${label(game, { eager, titleAs: headingLevel === 2 ? 'h2' : 'h3' })}
-    <span class="cart-foot" aria-hidden="true">parolo</span>
+  <a class="poster ink-${labelInk(game.id)}" href="/juegos/${encodeURIComponent(game.slug)}" data-cart="${game.id}">
+    <span class="poster-art">
+      ${game.coverUrl
+        ? html`<img src="${safeUrl(game.coverUrl)}" alt="" width="600" height="800" ${eager ? html`fetchpriority="high"` : html`loading="lazy"`} decoding="async">`
+        : html`<span class="poster-noart" aria-hidden="true">${monogram(game.title)}</span>`}
+    </span>
+    <span class="poster-info">
+      ${(POSTER_TITLE[headingLevel === 2 ? 'h2' : 'h3'])(game.title)}
+      ${game.tagline ? html`<span class="poster-tag">${game.tagline}</span>` : ''}
+      ${(genres.length || rating?.count) ? html`<span class="poster-meta">${genres.slice(0, 2).map((g) => html`<span class="genre">${g}</span>`)}${ratingChip(rating, { compact: true })}</span>` : ''}
+    </span>
   </a>
-  <span class="cart-ledge" aria-hidden="true"></span>
-  ${game.tagline ? html`<p class="cart-tag">${game.tagline}</p>` : ''}
-  ${(game.genres?.length || rating?.count) ? html`<p class="cart-meta">${(game.genres || []).map((g) => html`<span class="genre">${g}</span>`)}${ratingChip(rating, { compact: true })}</p>` : ''}
 </li>`;
 }
 

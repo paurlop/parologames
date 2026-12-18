@@ -76,6 +76,7 @@ async function main() {
         genres: Array.isArray(g.genres) ? g.genres : [],
         shots: (Array.isArray(g.screenshots) ? g.screenshots : []).map((s) => copyMedia(file2(s), paths.media)),
         trailer: g.trailer ? copyMedia(file2(g.trailer), paths.media) : null,
+        hero: g.hero ? copyMedia(file2(g.hero), paths.media) : null,
         changelog: Array.isArray(g.changelog) ? g.changelog : [],
       };
       games.insertPrepared({

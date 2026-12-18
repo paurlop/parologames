@@ -230,7 +230,7 @@ describe('QA e2e: owner journey', () => {
     assert.match(p2.body, /Página 2 de 2/);
     assert.match(p2.body, /href="\/juegos" rel="prev"/);
     assert.match(p2.body, /<title>Juegos, página 2 · parologames<\/title>/);
-    const slugs = (b) => [...b.matchAll(/<a class="cart" href="\/juegos\/([^"]+)"/g)].map((m) => m[1]);
+    const slugs = (b) => [...b.matchAll(/<a class="poster[^"]*" href="\/juegos\/([^"]+)"/g)].map((m) => m[1]);
     const all = [...slugs(p1.body), ...slugs(p2.body)];
     assert.equal(new Set(all).size, 30, 'no game repeated or missing across pages');
     for (const q of ['999', 'abc', '0', '-1', '1.5', '2abc', '']) {

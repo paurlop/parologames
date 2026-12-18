@@ -54,7 +54,9 @@ export function parseMeta(json) {
     .filter((e) => e.items.length)
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
     .slice(0, 60);
-  return { genres, shots, trailer: mediaUrl(m.trailer), changelog };
+  // Imagen panorámica para el escaparate: la indicada en el catálogo o, si no hay, la primera captura.
+  const heroShot = mediaUrl(m.hero) || shots[0] || null;
+  return { genres, shots, heroShot, trailer: mediaUrl(m.trailer), changelog };
 }
 
 /** Objeto `game` para las vistas: nunca contiene rutas de disco. */
