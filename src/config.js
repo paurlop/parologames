@@ -139,17 +139,24 @@ export function loadConfig(env = process.env) {
   const gamesImgSrc = originList('GAMES_IMG_SRC');
 
   // Buzón: la contraseña para leer los mensajes en /buzon/mensajes (si falta, esa página no existe).
-  const buzonPassword = (env.BUZON_PASSWORD || '').trim();
-  if (buzonPassword && buzonPassword.length < 10) problems.push('BUZON_PASSWORD debe tener al menos 10 caracteres');
+  // Estos ajustes son opcionales: si están mal, la web arranca igual sin esa función y lo avisa en el registro.
+  const unquote = (v) => String(v || '').trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+  let buzonPassword = unquote(env.BUZON_PASSWORD);
+  if (buzonPassword && buzonPassword.length < 10) {
+    warnings.push('BUZON_PASSWORD tiene menos de 10 caracteres: /buzon/mensajes queda desactivada hasta que pongas una más larga.');
+    buzonPassword = '';
+  }
   // Upstash Redis (REST): guarda valoraciones y buzón fuera del disco, que en Render gratis se borra en cada reinicio.
-  const upUrl = (env.UPSTASH_REDIS_REST_URL || '').trim();
-  const upToken = (env.UPSTASH_REDIS_REST_TOKEN || '').trim();
+  let upUrl = unquote(env.UPSTASH_REDIS_REST_URL);
+  const upToken = unquote(env.UPSTASH_REDIS_REST_TOKEN);
+  // Se acepta también la dirección sin «https://» (por ejemplo «nombre.upstash.io»).
+  if (upUrl && !/^[a-z][a-z0-9+.-]*:\/\//i.test(upUrl)) upUrl = `https://${upUrl}`;
   let upstash = null;
   if (upUrl || upToken) {
     let u = null;
     try { u = new URL(upUrl); } catch { /* abajo */ }
-    if (!u || u.protocol !== 'https:') problems.push('UPSTASH_REDIS_REST_URL debe ser una URL https');
-    else if (!upToken) problems.push('Falta UPSTASH_REDIS_REST_TOKEN');
+    if (!u || u.protocol !== 'https:') warnings.push('UPSTASH_REDIS_REST_URL no es la REST URL https de Upstash: valoraciones y buzón se guardan en el disco.');
+    else if (!upToken) warnings.push('Falta UPSTASH_REDIS_REST_TOKEN: valoraciones y buzón se guardan en el disco.');
     else upstash = { url: u.origin, token: upToken };
   }
 
