@@ -42,6 +42,11 @@ const SELECT_COLS = `id, slug, title, tagline, description, cover_file, build_di
 const mediaUrl = (f) => (typeof f === 'string' && MEDIA_FILE_RE.test(f) ? `/media/extra/${f}` : null);
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
+/** Tono de luz de cada juego: tiñe su ficha, su cartucho y el escaparate (ver public/css/parolo.css). */
+export const TONES = ['pitch', 'amethyst', 'sky', 'ember'];
+/** Fases de un juego en desarrollo, en orden. */
+export const PHASES = ['idea', 'prototipo', 'desarrollo', 'pruebas'];
+
 /** Datos extra del juego (capturas, tráiler, géneros, notas de versión), saneados. */
 export function parseMeta(json) {
   let m = {};
@@ -56,7 +61,12 @@ export function parseMeta(json) {
     .slice(0, 60);
   // Imagen panorámica para el escaparate: la indicada en el catálogo o, si no hay, la primera captura.
   const heroShot = mediaUrl(m.hero) || shots[0] || null;
-  return { genres, shots, heroShot, trailer: mediaUrl(m.trailer), changelog };
+  const controls = (Array.isArray(m.controls) ? m.controls : []).map((c) => ({
+    keys: (Array.isArray(c?.keys) ? c.keys : []).map((k) => str(k, 14)).filter(Boolean).slice(0, 6),
+    action: str(c?.action, 80),
+  })).filter((c) => c.keys.length && c.action).slice(0, 14);
+  const tone = TONES.includes(m.tone) ? m.tone : null;
+  return { genres, shots, heroShot, trailer: mediaUrl(m.trailer), changelog, controls, tone };
 }
 
 /** Objeto `game` para las vistas: nunca contiene rutas de disco. */
@@ -244,6 +254,8 @@ export function createGameService({ db, config, logger }) {
         return (Array.isArray(list) ? list : []).filter((u) => u && str(u.title, 80)).slice(0, 24).map((u) => ({
           title: str(u.title, 80), tagline: str(u.tagline, 200), description: str(u.description, 2000),
           engine: str(u.engine, 40), status: str(u.status, 60), imageUrl: mediaUrl(u.image),
+          phase: PHASES.includes(u.phase) ? u.phase : null,
+          progress: Number.isInteger(u.progress) && u.progress >= 0 && u.progress <= 100 ? u.progress : null,
         }));
       });
     },

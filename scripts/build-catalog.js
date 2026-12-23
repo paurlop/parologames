@@ -78,6 +78,8 @@ async function main() {
         trailer: g.trailer ? copyMedia(file2(g.trailer), paths.media) : null,
         hero: g.hero ? copyMedia(file2(g.hero), paths.media) : null,
         changelog: Array.isArray(g.changelog) ? g.changelog : [],
+        tone: g.tone ?? null,
+        controls: Array.isArray(g.controls) ? g.controls : [],
       };
       games.insertPrepared({
         meta,

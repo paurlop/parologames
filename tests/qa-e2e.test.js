@@ -9,8 +9,8 @@ import { startTestApp, createOwner, login, gameForm, validGameZip, TINY_PNG, Cli
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REAL_ZIP = path.join(ROOT, 'games-dist', 'palco-de-honor.zip');
-const REAL_PNG = path.join(ROOT, 'games-dist', 'palco-de-honor.png');
-const HAVE_REAL = fs.existsSync(REAL_ZIP) && fs.existsSync(REAL_PNG);
+const REAL_COVER = path.join(ROOT, 'games-dist', 'palco-de-honor-portada.webp');
+const HAVE_REAL = fs.existsSync(REAL_ZIP) && fs.existsSync(REAL_COVER);
 const BUDGET_MS = 150;
 
 /** Uploads via the multipart endpoint the way admin.js does it (X-CSRF-Token header). */
@@ -75,7 +75,7 @@ describe('QA e2e: owner journey', () => {
 
   test('full journey: upload → public → play → download → edit → hide → publish → feature → delete → logout', async () => {
     const build = HAVE_REAL ? fs.readFileSync(REAL_ZIP) : validGameZip();
-    const cover = HAVE_REAL ? fs.readFileSync(REAL_PNG) : TINY_PNG;
+    const cover = HAVE_REAL ? fs.readFileSync(REAL_COVER) : TINY_PNG;
     let res = await upload(app, client, csrf, { title: 'Palco de honor', tagline: 'Primera versión', description: 'Uno.\n\nDos.', build, cover });
     assert.equal(res.status, 303);
     assert.equal(res.headers.get('location'), `${app.adminPath}?aviso=creado`);
@@ -98,7 +98,7 @@ describe('QA e2e: owner journey', () => {
     const coverUrl = page.body.match(/class="screen-cover" src="([^"]+)"/)[1];
     const coverRes = await fetch(app.site + coverUrl);
     assert.equal(coverRes.status, 200);
-    assert.match(coverRes.headers.get('content-type'), /^image\/png/);
+    assert.match(coverRes.headers.get('content-type'), /^image\/(png|webp)/);
     await coverRes.arrayBuffer();
 
     // Play on the games origin (connect to the real port; GAMES_ORIGIN uses another host name)

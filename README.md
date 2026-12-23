@@ -67,6 +67,12 @@ La contraseña y la clave 2FA **no** van en `.env`: `npm run setup-admin` las gu
 
 En `games-dist/catalog.json`, un juego puede llevar `"download": "<archivo>.zip"`: ese ZIP se ofrece en el botón **Descargar versión de escritorio** en lugar del ZIP de la versión web.
 
+Otros campos opcionales de cada juego: `cover` (portada vertical 3:4, sin texto), `hero` (panorámica 16:9 del escaparate), `tone` (la luz que da a la web: `pitch`, `amethyst`, `sky` o `ember`), `controls` (`[{ "keys": ["W", "S"], "action": "Acelerar y frenar" }]`), `genres`, `screenshots`, `trailer` y `changelog`.
+
+En `games-dist/proximamente.json` van los juegos en desarrollo: `title`, `tagline`, `description`, `engine`, `image`, `phase` (`idea`, `prototipo`, `desarrollo` o `pruebas`) y, si se quiere, `progress` (0 a 100).
+
+El diseño público está en `public/css/parolo.css` (los tokens van al principio) y el panel de administración sigue en `public/css/site.css`.
+
 Palco de Honor tiene versión para Windows (10 y 11): un `.exe` sin instalación que incrusta el juego y lo muestra con WebView2 (el motor Edge de Windows). Para regenerarla después de cambiar `games-dist/palco-de-honor.zip`:
 
 ```bash

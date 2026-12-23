@@ -45,6 +45,13 @@ export function publicRouter(ctx, limiters) {
     render(res, renderCatalog, { games: result.games, page, totalPages: result.totalPages, total: result.total, ratings, upcomingCount: games.upcoming().length });
   });
 
+  // Índice para el buscador de la cabecera (los mismos datos que ya enseña la estantería).
+  r.get('/buscar.json', (req, res) => {
+    res.set('Cache-Control', 'public, max-age=300').json(games.listPublished(1).games.map((g) => ({
+      slug: g.slug, title: g.title, tagline: g.tagline, genres: g.genres, cover: g.coverUrl, tone: g.tone, desktop: g.hasSeparateDownload,
+    })));
+  });
+
   r.get('/juegos/:slug', async (req, res, next) => {
     const found = SLUG_RE.test(req.params.slug) ? games.publishedBySlug(req.params.slug) : null;
     if (!found) return next(httpError(404));
@@ -69,7 +76,7 @@ export function publicRouter(ctx, limiters) {
   });
 
   r.get('/proximamente', (req, res) => {
-    render(res, renderUpcoming, { upcoming: games.upcoming() });
+    render(res, renderUpcoming, { upcoming: games.upcoming(), games: games.listPublished(1).games });
   });
 
   const allGames = () => games.listPublished(1).games.map((g) => ({ slug: g.slug, title: g.title }));

@@ -1,9 +1,13 @@
-import { html } from './_html.js';
+import { html, raw } from './_html.js';
 import { icon } from './icons.js';
 
 export const SITE_NAME = 'parologames';
 
 const asset = (path, v) => `/static/${path}${v ? `?v=${encodeURIComponent(v)}` : ''}`;
+
+// Runs before first paint. «js»: scripts are on. «booted»: the lens already opened in this tab. «arriving»: we come from
+// pressing Entrar, so the shelf page finishes the choreography the boot screen started.
+const HEAD_STATE = "(function(c){c.add('js');try{var s=sessionStorage;if(s.getItem('parolo:booted'))c.add('booted');if(s.getItem('parolo:enter')){s.removeItem('parolo:enter');c.add('arriving')}}catch(e){}})(document.documentElement.classList)";
 
 /**
  * Full document shell shared by every page.
@@ -17,7 +21,7 @@ const asset = (path, v) => `/static/${path}${v ? `?v=${encodeURIComponent(v)}` :
  * @param {{nonce?: string}} [o.csp]
  * @param {*} o.body                  SafeHtml for <body> content
  */
-export function layout({ title, description, variant = 'site', scripts = [], noindex = false, assetVersion, csp = {}, body, header = true, image = '', url = '', active = '' }) {
+export function layout({ title, description, variant = 'site', scripts = [], noindex = false, assetVersion, csp = {}, body, header = true, image = '', url = '', active = '', preload = '', tone = '' }) {
   const v = assetVersion;
   const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
   return html`<!doctype html>
@@ -35,19 +39,17 @@ ${variant === 'admin'
   : html`<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#090a0f">`}
 <link rel="preload" href="${asset('fonts/archivo.woff2')}" as="font" type="font/woff2" crossorigin>
-${variant === 'site' ? html`<link rel="preload" href="${asset('fonts/space-grotesk.woff2')}" as="font" type="font/woff2" crossorigin>` : ''}
-${variant === 'splash' ? html`<link rel="preload" href="${asset('fonts/archivo-italic.woff2')}" as="font" type="font/woff2" crossorigin>` : ''}
-${variant === 'splash' && csp.nonce
-  ? html`<script nonce="${csp.nonce}">try{if(sessionStorage.getItem('parolo:booted'))document.documentElement.classList.add('booted')}catch(e){}</script>`
-  : ''}
-<link rel="stylesheet" href="${asset('css/site.css', v)}">
-${variant !== 'admin' ? html`<link rel="stylesheet" href="${asset('css/titanio.css', v)}">` : ''}
+${variant !== 'admin' ? html`<link rel="preload" href="${asset('fonts/space-grotesk.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${asset('fonts/martian-mono.woff2')}" as="font" type="font/woff2" crossorigin>` : ''}
+${preload ? html`<link rel="preload" href="${preload}" as="image" fetchpriority="high">` : ''}
+${variant !== 'admin' && csp.nonce ? html`<script nonce="${csp.nonce}">${raw(HEAD_STATE)}</script>` : ''}
+<link rel="stylesheet" href="${asset(variant === 'admin' ? 'css/site.css' : 'css/parolo.css', v)}">
 <link rel="icon" href="${asset('favicon.svg', v)}" type="image/svg+xml">
 ${description ? html`<meta property="og:title" content="${title || SITE_NAME}"><meta property="og:description" content="${description}"><meta property="og:type" content="website"><meta property="og:site_name" content="${SITE_NAME}">` : ''}
 ${url ? html`<meta property="og:url" content="${url}"><link rel="canonical" href="${url}">` : ''}
 ${image ? html`<meta property="og:image" content="${image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${image}">` : ''}
 </head>
-<body class="v-${variant}">
+<body class="v-${variant}${tone ? ` tone-${tone}` : ''}">
 <a class="skip" href="#main">Saltar al contenido</a>
 ${header && variant !== 'splash' ? siteHeader(variant, active) : ''}
 ${body}
@@ -59,25 +61,38 @@ ${scripts.map((s) => html`<script src="${asset(`js/${s}`, v)}" nonce="${csp.nonc
 
 const NAV = [['/juegos', 'Juegos', 'juegos'], ['/proximamente', 'Próximamente', 'proximamente'], ['/buzon', 'Buzón', 'buzon']];
 
+const wordmark = html`<span class="wm-parolo">parolo</span><span class="wm-games">games</span>`;
+
 function siteHeader(variant, active = '') {
-  return html`<header class="topbar">
-  <a class="wordmark" href="/" aria-label="parologames, inicio"><span class="wm-parolo">parolo</span><span class="wm-games">games</span></a>
+  return html`<header class="topbar" data-topbar>
+  <div class="topbar-in">
+  <a class="wordmark" href="/" aria-label="parologames, inicio">${wordmark}</a>
   ${variant === 'site'
     ? html`<nav class="topnav" aria-label="Principal">${NAV.map(([href, text, key]) => html`<a class="topbar-link${key === active ? ' is-on' : ''}" href="${href}"${key === active ? html` aria-current="page"` : ''}>${text}</a>`)}</nav>
   <form class="quick-search" role="search" action="/juegos" method="get" data-search>
     <label class="visually-hidden" for="q">Buscar juegos</label>
     ${icon('search')}
     <input id="q" name="q" type="search" placeholder="Buscar juegos" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="search" data-search-input>
-    <kbd class="quick-search-key" aria-hidden="true">/</kbd>
+    <kbd class="quick-search-key" aria-hidden="true" data-search-key>/</kbd>
+    <div class="qs-panel" data-search-panel hidden>
+      <ul class="qs-list" id="qs-list" role="listbox" aria-label="Juegos encontrados" data-search-list></ul>
+      <p class="qs-empty" data-search-empty hidden>Ningún juego encaja con esa búsqueda.</p>
+    </div>
+    <span class="visually-hidden" role="status" aria-live="polite" data-search-status></span>
   </form>`
     : html`<span class="led" aria-hidden="true"></span>`}
+  </div>
 </header>`;
 }
 
 function siteFooter() {
   return html`<footer class="foot">
-  <p class="foot-mark"><span class="wm-parolo">parolo</span><span class="wm-games">games</span></p>
-  <p>Juegos para jugar en el navegador o descargar. Sin cuentas, sin anuncios. <a class="textlink" href="/buzon">Mándame una idea o un fallo</a>.</p>
-  <p class="foot-small">© ${new Date().getFullYear()} parologames</p>
+  <div class="foot-in">
+    <p class="foot-lead">Sin cuentas. Sin anuncios.</p>
+    <p class="foot-text">Juegos para jugar en el navegador o descargar. Si algo falla o se te ocurre una idea, <a class="textlink" href="/buzon">escribe al buzón</a>.</p>
+    <nav class="foot-nav" aria-label="Pie de página">${NAV.map(([href, text]) => html`<a href="${href}">${text}</a>`)}</nav>
+    <p class="foot-mark" aria-hidden="true">${wordmark}</p>
+    <p class="foot-small">© ${new Date().getFullYear()} parologames</p>
+  </div>
 </footer>`;
 }

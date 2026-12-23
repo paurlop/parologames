@@ -47,7 +47,7 @@
     frame.addEventListener('load', () => {
       clearTimeout(slow);
       say('');
-      frame.focus();
+      frame.focus({ preventScroll: true });
     }, { once: true });
 
     off.hidden = true;
@@ -62,7 +62,7 @@
   restart?.addEventListener('click', () => {
     if (!frame) return;
     say('Reiniciando…');
-    frame.addEventListener('load', () => { say(''); frame.focus(); }, { once: true });
+    frame.addEventListener('load', () => { say(''); frame.focus({ preventScroll: true }); }, { once: true });
     frame.src = frame.src;
   });
 
@@ -95,6 +95,14 @@
     start();
   });
 
+  // «Jugar» on the shelf links here with #jugar: load straight away, and drop the hash so a reload or a shared link does not.
+  if (location.hash === '#jugar') {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    bezel.scrollIntoView({ block: 'start', behavior: 'instant' });
+    start();
+  }
+  window.addEventListener('pagehide', () => clearTimeout(idle));
+
   // In fullscreen the browser takes Esc for itself, so games that open their menu with Esc kicked you out.
   // Chrome and Edge let the page keep Esc (holding it still leaves fullscreen); elsewhere we explain how to come back.
   const canLockKeys = !!(navigator.keyboard && typeof navigator.keyboard.lock === 'function');
@@ -102,7 +110,7 @@
   let wantFs = false;
 
   function refocus() {
-    if (frame && document.activeElement !== frame) frame.focus();
+    if (frame && document.activeElement !== frame) frame.focus({ preventScroll: true });
   }
 
   fsButton?.addEventListener('click', async () => {

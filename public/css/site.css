@@ -229,6 +229,7 @@ code, kbd {
   padding: 18px var(--gutter);
   border-bottom: 1px solid var(--plastic-lo);
 }
+.topbar-in { display: contents; }
 .topbar nav, .topbar-nav { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .topbar-link {
   display: inline-flex;

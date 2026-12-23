@@ -4,7 +4,7 @@
     "tagline": "Un roguelike de mazmorras en pixel art: baja, lucha y no mueras.",
     "description": "Un mapa de mazmorras sin fin que cambia en cada partida: ocho mundos, del Desierto de Ruinas a la Cripta Maldita, oscuros y alumbrados por antorchas, lava y cristales. Guardianes con segunda fase, minijefes, asentamientos con gente que te pide ayuda, salas secretas, portales rúnicos, puentes colgantes y pactos con un demonio.\n\nJuegas como El Elegido, un luchador de pelo blanco con puños de cristal. Encuentra diez armas legendarias, cada una con su encantamiento y algunas malditas, y seis escudos para parar golpes y devolver disparos. Al subir de nivel eliges mejoras de fuego, hielo, veneno, sangre, sombra o bombas. Si te entretienes demasiado en una planta, el Cazador viene a por ti.\n\nEntre partida y partida, el pueblo pasa del día a la noche: pesca en el río, prepara pociones, acepta contratos y elige tu capa.\n\nSe juega con teclado o mando (WASD, Espacio, Shift, X, Q, E, F para el escudo y R para la furia). Tu progreso se guarda en tu navegador.",
     "zip": "pixelrogue.zip",
-    "cover": "pixelrogue.png",
+    "cover": "pixelrogue-portada.webp",
     "genres": [
       "Acción",
       "Roguelike"
@@ -42,6 +42,61 @@
           "PixelRogue llega a parologames: un roguelike de mazmorras en pixel art."
         ]
       }
+    ],
+    "hero": "pixelrogue-panorama.webp",
+    "tone": "amethyst",
+    "controls": [
+      {
+        "keys": [
+          "W",
+          "A",
+          "S",
+          "D"
+        ],
+        "action": "Moverse (o con las flechas)"
+      },
+      {
+        "keys": [
+          "Espacio"
+        ],
+        "action": "Atacar"
+      },
+      {
+        "keys": [
+          "Shift"
+        ],
+        "action": "Rodar"
+      },
+      {
+        "keys": [
+          "F"
+        ],
+        "action": "Escudo"
+      },
+      {
+        "keys": [
+          "Q"
+        ],
+        "action": "Bomba"
+      },
+      {
+        "keys": [
+          "R"
+        ],
+        "action": "Furia"
+      },
+      {
+        "keys": [
+          "E"
+        ],
+        "action": "Usar y hablar"
+      },
+      {
+        "keys": [
+          "Mando"
+        ],
+        "action": "También se puede jugar con mando"
+      }
     ]
   },
   {
@@ -49,7 +104,7 @@
     "tagline": "Preside un club entre 700 equipos reales y llévalo hasta la élite.",
     "description": "Once países y 700 clubes reales, de primera a cuarta categoría. Preside uno o funda el tuyo en un solar y llévalo hasta la élite.\n\nGestiona fichajes, cantera, estadio y finanzas temporada a temporada. Incluye un estadio en 3D que se genera para tu club.\n\nTres modos: Clubes (presidente), Jugador (tu carrera de futbolista, de la cantera al Balón de Oro) y Entrenador (plantilla, alineación, cantera y peticiones de fichajes a la directiva).\n\nLa partida se guarda en tu navegador.\n\nDescarga la versión para Windows (10 y 11): un .exe que no necesita instalación y guarda tus partidas en tu equipo.",
     "zip": "palco-de-honor.zip",
-    "cover": "palco-de-honor.png",
+    "cover": "palco-de-honor-portada.webp",
     "featured": true,
     "download": "palco-de-honor-windows.zip",
     "genres": [
@@ -162,14 +217,35 @@
         ]
       }
     ],
-    "hero": "palco-de-honor-captura-3.jpg"
+    "hero": "palco-de-honor-panorama.webp",
+    "tone": "pitch",
+    "controls": [
+      {
+        "keys": [
+          "Ratón"
+        ],
+        "action": "Todo se maneja con clics"
+      },
+      {
+        "keys": [
+          "Arrastrar"
+        ],
+        "action": "Girar el estadio en 3D"
+      },
+      {
+        "keys": [
+          "Rueda"
+        ],
+        "action": "Acercar o alejar la cámara"
+      }
+    ]
   },
   {
     "title": "Espadachín Infinito",
     "tagline": "Ocho dimensiones, ocho dioses y una torre que no se acaba.",
     "description": "Un espadachín pixelado contra una torre infinita. Atraviesa ocho dimensiones, enfréntate a ocho dioses y sube todo lo que puedas.\n\nSe juega con teclado. Pulsa cualquier tecla o haz clic para empezar.\n\nTu progreso se guarda en tu navegador.",
     "zip": "espadachin-infinito.zip",
-    "cover": "espadachin-infinito.png",
+    "cover": "espadachin-infinito-portada.webp",
     "genres": [
       "Acción",
       "Plataformas"
@@ -196,6 +272,64 @@
           "Espadachín Infinito llega a parologames."
         ]
       }
+    ],
+    "hero": "espadachin-infinito-panorama.webp",
+    "tone": "sky",
+    "controls": [
+      {
+        "keys": [
+          "Espacio"
+        ],
+        "action": "Saltar (o W, o la flecha arriba)"
+      },
+      {
+        "keys": [
+          "Shift"
+        ],
+        "action": "Dash"
+      },
+      {
+        "keys": [
+          "F"
+        ],
+        "action": "Escudo"
+      },
+      {
+        "keys": [
+          "E"
+        ],
+        "action": "Armaduras"
+      },
+      {
+        "keys": [
+          "I"
+        ],
+        "action": "Inventario"
+      },
+      {
+        "keys": [
+          "T"
+        ],
+        "action": "Árbol de habilidades"
+      },
+      {
+        "keys": [
+          "B"
+        ],
+        "action": "Modo Jefe Rush"
+      },
+      {
+        "keys": [
+          "O"
+        ],
+        "action": "Torre infinita"
+      },
+      {
+        "keys": [
+          "Tab"
+        ],
+        "action": "Abrir el menú"
+      }
     ]
   },
   {
@@ -203,7 +337,7 @@
     "tagline": "Karts arcade en 3D: 18 circuitos, copas y online con tus amigos.",
     "description": "Carreras de karts arcade en 3D con 18 circuitos: ciudad de neón, volcán, espacio, una pista en el cielo que se cruza en ala delta, un tramo bajo el mar, una mina subterránea, un castillo encantado y la Autopista Arcoíris.\n\nOcho pilotos con su propio kart, 12 objetos, túneles, bifurcaciones, cañones y circuitos que cambian en la última vuelta. Juega copas de 4 carreras con podio, contrarreloj contra tu fantasma, o crea una sala online y pasa el código a tus amigos.\n\nSe juega con teclado o mando. Tu progreso se guarda en tu navegador.",
     "zip": "blitz-kart.zip",
-    "cover": "blitz-kart.png",
+    "cover": "blitz-kart-portada.webp",
     "genres": [
       "Carreras",
       "Multijugador"
@@ -239,6 +373,48 @@
           "Podio con copa en la clasificación final.",
           "Controles táctiles con joystick para móvil y tableta."
         ]
+      }
+    ],
+    "hero": "blitz-kart-panorama.webp",
+    "tone": "ember",
+    "controls": [
+      {
+        "keys": [
+          "W",
+          "S"
+        ],
+        "action": "Acelerar y frenar"
+      },
+      {
+        "keys": [
+          "A",
+          "D"
+        ],
+        "action": "Girar"
+      },
+      {
+        "keys": [
+          "Shift"
+        ],
+        "action": "Saltar; mantén pulsado para derrapar (o Espacio)"
+      },
+      {
+        "keys": [
+          "E"
+        ],
+        "action": "Usar el objeto (o X, o Ctrl)"
+      },
+      {
+        "keys": [
+          "Esc"
+        ],
+        "action": "Pausa (o P)"
+      },
+      {
+        "keys": [
+          "Mando"
+        ],
+        "action": "También se puede jugar con mando"
       }
     ]
   }

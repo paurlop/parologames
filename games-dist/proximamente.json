@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "title": "Juego nuevo, todavía sin nombre",
+    "tagline": "El primero de la estantería hecho con Unreal Engine.",
+    "description": "Está en construcción. Cuando tenga nombre e imágenes, aparecerán aquí.",
+    "engine": "Unreal Engine",
+    "phase": "desarrollo"
+  }
+]

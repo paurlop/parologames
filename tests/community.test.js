@@ -20,7 +20,7 @@ describe('community: ratings, mailbox, upcoming and release notes', () => {
     fs.mkdirSync(app.config.paths.media, { recursive: true });
     fs.writeFileSync(path.join(app.config.paths.media, shot), Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0]));
     app.db.prepare('UPDATE games SET meta_json = ? WHERE id = ?').run(JSON.stringify({
-      genres: ['Acción'], shots: [shot, '../../etc/passwd'], changelog: [{ date: today, title: 'Hoy', items: ['Algo nuevo <b>de verdad</b>'] }, { date: 'ayer', items: ['mal'] }],
+      genres: ['Acción'], tone: 'ember" onload="x', controls: [{ keys: ['W', '<b>'], action: 'Moverse' }, { keys: [], action: 'nada' }], shots: [shot, '../../etc/passwd'], changelog: [{ date: today, title: 'Hoy', items: ['Algo nuevo <b>de verdad</b>'] }, { date: 'ayer', items: ['mal'] }],
     }), row.id);
     app.ctx.games.invalidate();
     game = { ...row, shot };
@@ -31,6 +31,19 @@ describe('community: ratings, mailbox, upcoming and release notes', () => {
     method: 'POST', redirect: 'manual',
     headers: { origin: app.siteOrigin, 'content-type': 'application/json', accept: 'application/json', ...headers },
     body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+
+  test('controls and tone come sanitised; the search index only lists published games', async () => {
+    const body = await (await fetch(`${app.site}/juegos/${game.slug}`)).text();
+    assert.match(body, /<kbd>W<\/kbd><kbd>&lt;b&gt;<\/kbd>/);
+    assert.ok(!body.includes('>nada<'));
+    assert.match(body, /class="game tone-(pitch|amethyst|sky|ember)"/);
+    const r = await fetch(`${app.site}/buscar.json`);
+    assert.equal(r.status, 200);
+    const list = await r.json();
+    assert.deepEqual(list.map((g) => g.slug), [game.slug]);
+    assert.equal(list[0].tone, null);
+    assert.deepEqual(list[0].genres, ['Acción']);
   });
 
   test('game page shows genres, the «Actualizado» badge, escaped release notes and the gallery', async () => {
@@ -104,6 +117,12 @@ describe('community: ratings, mailbox, upcoming and release notes', () => {
     assert.equal(r.status, 200);
     assert.match(await r.text(), /Nada anunciado todavía/);
     assert.equal((await fetch(`${app.site}/proximamente`, { method: 'POST' })).status, 405);
+    app.ctx.games.setUpcoming([{ title: 'Uno <i>', phase: 'desarrollo' }, { title: 'Dos', phase: 'inventada', progress: 40 }]);
+    const body = await (await fetch(`${app.site}/proximamente`)).text();
+    assert.match(body, /Uno &lt;i&gt;/);
+    assert.equal(body.match(/aria-current="step">En desarrollo</g).length, 1);
+    assert.equal(body.match(/<progress/g).length, 1);
+    app.ctx.games.setUpcoming([]);
   });
 });
 
