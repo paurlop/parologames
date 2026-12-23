@@ -57,7 +57,7 @@ export function publicRouter(ctx, limiters) {
     if (!found) return next(httpError(404));
     const { game } = found;
     const rating = (await community.summaries())[game.id] ?? { avg: 0, count: 0 };
-    render(res, renderGame, { game, playUrl: `${config.gamesOrigin}/play/${game.id}/`, rating, siteOrigin: config.siteOrigin });
+    render(res, renderGame, { game, playUrl: game.externalUrl ?? `${config.gamesOrigin}/play/${game.id}/`, rating, siteOrigin: config.siteOrigin });
   });
 
   r.post('/juegos/:slug/valorar', limiters.rating, sameOrigin, express.json({ limit: '1kb', type: 'application/json' }), async (req, res, next) => {

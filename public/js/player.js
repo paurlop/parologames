@@ -32,6 +32,8 @@
       return;
     }
     if (src.protocol !== 'https:' && src.protocol !== 'http:') return;
+    // Juegos alojados fuera (los de Unreal necesitan su propia página aislada, que un iframe no les da).
+    if ('external' in play.dataset) { location.assign(src.href); return; }
 
     frame = document.createElement('iframe');
     frame.src = src.href;

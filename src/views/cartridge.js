@@ -77,7 +77,7 @@ export function cartridge(game, { eager = false, headingLevel = 3, rating = null
     <div class="cart-edge">
       <a class="edge-play" href="${href}#jugar">${icon('play')}<span>Jugar</span><span class="visually-hidden"> a ${game.title}</span></a>
       ${size ? html`<span class="edge-size"><span class="visually-hidden">Pesa </span>${size}</span>` : ''}
-      ${(game.hasDownload || game.webSize) ? html`<a class="edge-btn" href="${href}/descargar" download aria-label="Descargar ${game.title}${game.hasSeparateDownload ? ' para escritorio' : ''}" title="${game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar'}">${icon('download')}</a>` : ''}
+      ${(game.hasDownload || (game.webSize && !game.externalUrl)) ? html`<a class="edge-btn" href="${href}/descargar" download aria-label="Descargar ${game.title}${game.hasSeparateDownload ? ' para escritorio' : ''}" title="${game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar'}">${icon('download')}</a>` : ''}
       <a class="edge-btn" href="${href}" data-sheet-open="ficha-${game.id}" aria-label="Detalles de ${game.title}" title="Detalles y controles">${icon('info')}</a>
     </div>
   </article>
@@ -113,7 +113,7 @@ export function gameSheet(game) {
     </div>
     <div class="sheet-foot">
       <a class="btn btn-tone" href="${href}#jugar">${icon('play')}Jugar ahora</a>
-      <a class="btn btn-glass" href="${href}/descargar" download>${icon('download')}Descargar</a>
+      ${game.externalUrl && !game.hasDownload ? '' : html`<a class="btn btn-glass" href="${href}/descargar" download>${icon('download')}Descargar</a>`}
       <a class="textlink sheet-more" href="${href}">Ver la ficha completa</a>
     </div>
     <button class="sheet-close" type="button" aria-label="Cerrar" data-sheet-close>${icon('close')}</button>

@@ -47,6 +47,11 @@ export const TONES = ['pitch', 'amethyst', 'sky', 'ember'];
 /** Fases de un juego en desarrollo, en orden. */
 export const PHASES = ['idea', 'prototipo', 'desarrollo', 'pruebas'];
 
+/** Dirección https de un juego alojado fuera de parologames, o null. */
+function httpsUrl(v) {
+  try { const u = new URL(String(v)); return u.protocol === 'https:' && !u.username && !u.password ? u.href : null; } catch { return null; }
+}
+
 /** Datos extra del juego (capturas, tráiler, géneros, notas de versión), saneados. */
 export function parseMeta(json) {
   let m = {};
@@ -66,7 +71,7 @@ export function parseMeta(json) {
     action: str(c?.action, 80),
   })).filter((c) => c.keys.length && c.action).slice(0, 14);
   const tone = TONES.includes(m.tone) ? m.tone : null;
-  return { genres, shots, heroShot, trailer: mediaUrl(m.trailer), changelog, controls, tone };
+  return { genres, shots, heroShot, trailer: mediaUrl(m.trailer), changelog, controls, tone, externalUrl: httpsUrl(m.external), requires: str(m.requires, 140) };
 }
 
 /** Objeto `game` para las vistas: nunca contiene rutas de disco. */

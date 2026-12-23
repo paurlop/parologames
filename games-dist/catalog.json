@@ -1,5 +1,117 @@
 [
   {
+    "title": "Parolia",
+    "tagline": "Acción y aventura entre yōkai, gigantes y ruinas, en un mundo de bloques.",
+    "description": "Eliges arma (espada, espadón, arco o báculo) y sales a recorrer cuatro tierras: la selva y las ruinas de Viva Verde, el Desierto con sus tumbas y su pirámide, las nieves de Frostheim y los bosques japoneses de Kagehara.\n\nPor el camino hay misiones, cofres, zonas secretas, una forja para tus armas, monturas y mascotas. Y jefes: el Conde Hernend, Hrafn o el Shōgun Yōkai, que pelea en varias fases.\n\nEstá hecho con Unreal Engine y se juega en el navegador, con Chrome o Edge en un ordenador. La primera vez tarda en cargar. Tu progreso se guarda en tu navegador.",
+    "external": "https://paurlop.github.io/parolia/",
+    "webMb": 870,
+    "requires": "Necesita Chrome o Edge en un ordenador.",
+    "cover": "parolia-portada.webp",
+    "genres": [
+      "Acción",
+      "Aventura"
+    ],
+    "screenshots": [
+      "parolia-captura-1.jpg",
+      "parolia-captura-2.jpg",
+      "parolia-captura-3.jpg",
+      "parolia-captura-4.jpg"
+    ],
+    "trailer": "parolia-trailer.mp4",
+    "changelog": [
+      {
+        "date": "2026-12-23",
+        "title": "Parolia llega a la estantería",
+        "items": [
+          "Cuatro biomas para explorar, con sus misiones, secretos y jefes.",
+          "Se juega en el navegador, sin instalar nada."
+        ]
+      }
+    ],
+    "hero": "parolia-panorama.webp",
+    "tone": "sky",
+    "controls": [
+      {
+        "keys": [
+          "W",
+          "A",
+          "S",
+          "D"
+        ],
+        "action": "Moverse"
+      },
+      {
+        "keys": [
+          "Clic izquierdo"
+        ],
+        "action": "Atacar"
+      },
+      {
+        "keys": [
+          "Espacio"
+        ],
+        "action": "Esquivar"
+      },
+      {
+        "keys": [
+          "Shift"
+        ],
+        "action": "Saltar"
+      },
+      {
+        "keys": [
+          "F"
+        ],
+        "action": "Parar el golpe"
+      },
+      {
+        "keys": [
+          "1",
+          "2",
+          "3"
+        ],
+        "action": "Habilidades"
+      },
+      {
+        "keys": [
+          "R"
+        ],
+        "action": "Habilidad definitiva"
+      },
+      {
+        "keys": [
+          "Q"
+        ],
+        "action": "Poción"
+      },
+      {
+        "keys": [
+          "E"
+        ],
+        "action": "Interactuar"
+      },
+      {
+        "keys": [
+          "Clic derecho"
+        ],
+        "action": "Girar la cámara (arrastrar)"
+      },
+      {
+        "keys": [
+          "I",
+          "M"
+        ],
+        "action": "Mochila y mapa"
+      },
+      {
+        "keys": [
+          "Esc"
+        ],
+        "action": "Menú"
+      }
+    ]
+  },
+  {
     "title": "PixelRogue",
     "tagline": "Un roguelike de mazmorras en pixel art: baja, lucha y no mueras.",
     "description": "Un mapa de mazmorras sin fin que cambia en cada partida: ocho mundos, del Desierto de Ruinas a la Cripta Maldita, oscuros y alumbrados por antorchas, lava y cristales. Guardianes con segunda fase, minijefes, asentamientos con gente que te pide ayuda, salas secretas, portales rúnicos, puentes colgantes y pactos con un demonio.\n\nJuegas como El Elegido, un luchador de pelo blanco con puños de cristal. Encuentra diez armas legendarias, cada una con su encantamiento y algunas malditas, y seis escudos para parar golpes y devolver disparos. Al subir de nivel eliges mejoras de fuego, hielo, veneno, sangre, sombra o bombas. Si te entretienes demasiado en una planta, el Cazador viene a por ti.\n\nEntre partida y partida, el pueblo pasa del día a la noche: pesca en el río, prepara pociones, acepta contratos y elige tu capa.\n\nSe juega con teclado o mando (WASD, Espacio, Shift, X, Q, E, F para el escudo y R para la furia). Tu progreso se guarda en tu navegador.",

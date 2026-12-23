@@ -166,7 +166,7 @@ function lede(text) {
 function heroData(game) {
   return {
     href: gameHref(game),
-    dl: game.hasDownload || game.webSize ? (game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar') : '',
+    dl: game.hasDownload || (game.webSize && !game.externalUrl) ? (game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar') : '',
     sub: game.tagline || lede(game.description),
     bg: game.heroShot ? safeUrl(game.heroShot) : '',
     genres: (game.genres || []).slice(0, 3),
@@ -274,11 +274,11 @@ export function renderGame({ game, playUrl, rating = { avg: 0, count: 0 }, siteO
           ${game.coverUrl ? html`<img class="screen-cover" src="${safeUrl(game.coverUrl)}" alt="" width="900" height="1200" decoding="async">` : ''}
           ${game.heroShot ? html`<img class="screen-wide" src="${safeUrl(game.heroShot)}" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">` : ''}
           ${game.trailer ? html`<video class="screen-trailer" src="${safeUrl(game.trailer)}" muted loop playsinline preload="metadata" aria-hidden="true" data-trailer></video>` : ''}
-          <a class="shutter" href="${safeUrl(playUrl)}" target="_blank" rel="noopener" data-play="${safeUrl(playUrl)}" data-title="${game.title}">
+          <a class="shutter" href="${safeUrl(playUrl)}" target="_blank" rel="noopener" data-play="${safeUrl(playUrl)}" data-title="${game.title}"${game.externalUrl ? html` data-external` : ''}>
             <span class="shutter-cap" aria-hidden="true">${icon('play')}</span>
             <span class="shutter-label">Jugar</span>
           </a>
-          ${web ? html`<p class="screen-note num" data-note>Se carga al pulsar: ${web}</p>` : ''}
+          ${web ? html`<p class="screen-note num" data-note>Se carga al pulsar: ${web}${game.requires ? `. ${game.requires}` : ''}</p>` : ''}
         </div>
       </div>
       <div class="dock" role="toolbar" aria-label="Controles del juego" data-dock>
@@ -300,7 +300,7 @@ export function renderGame({ game, playUrl, rating = { avg: 0, count: 0 }, siteO
         ${game.hasSeparateDownload ? html`<div><dt>Escritorio</dt><dd>${size}</dd></div>` : ''}
         ${updated ? html`<div><dt>Última versión</dt><dd><time datetime="${updated.slice(0, 10)}">${formatDate(updated)}</time></dd></div>` : ''}
       </dl>
-      <a class="btn btn-glass" href="${dl}" download>${icon('download')}${game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar'}</a>
+      ${game.externalUrl && !game.hasDownload ? '' : html`<a class="btn btn-glass" href="${dl}" download>${icon('download')}${game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar'}</a>`}
     </div>
   </section>
 

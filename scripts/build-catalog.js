@@ -48,7 +48,10 @@ async function main() {
       const id = crypto.createHash('sha256').update(slugify(g.title)).digest('hex').slice(0, 16);
       const buildDir = path.join(paths.games, id, 'vcatalog');
       fs.mkdirSync(path.dirname(buildDir), { recursive: true });
-      await extractBuild(file(g.zip), buildDir, { maxTotalBytes: MAX_BUILD_BYTES });
+      // «external»: el juego vive en otra dirección https y aquí solo tiene su ficha (webMb es lo que se descarga al jugar).
+      if (g.external) {
+        if (!/^https:\/\//.test(g.external)) throw new Error(`${g.title}: external tiene que ser una dirección https`);
+      } else await extractBuild(file(g.zip), buildDir, { maxTotalBytes: MAX_BUILD_BYTES });
 
       let coverFile = null;
       if (g.cover) {
@@ -59,8 +62,8 @@ async function main() {
         fs.writeFileSync(path.join(paths.covers, coverFile), buf);
       }
 
-      const webZipFile = `${id}${'0'.repeat(16)}.zip`;
-      const { size: webZipSize } = await writeZipFromDir(buildDir, path.join(paths.downloads, webZipFile));
+      const webZipFile = g.external ? null : `${id}${'0'.repeat(16)}.zip`;
+      const webZipSize = webZipFile ? (await writeZipFromDir(buildDir, path.join(paths.downloads, webZipFile))).size : null;
 
       // Descarga aparte (por ejemplo, la versión de escritorio): un ZIP de games-dist que se ofrece en lugar del de la versión web.
       let downloadFile = null, downloadSize = null;
@@ -80,11 +83,13 @@ async function main() {
         changelog: Array.isArray(g.changelog) ? g.changelog : [],
         tone: g.tone ?? null,
         controls: Array.isArray(g.controls) ? g.controls : [],
+        external: g.external ?? null,
+        requires: g.requires ?? '',
       };
       games.insertPrepared({
         meta,
         id, title: g.title, tagline: g.tagline ?? '', description: g.description ?? '', coverFile,
-        buildDir: `${id}/vcatalog`, downloadFile, downloadSize, webZipFile, webZipSize, webSize: dirSize(buildDir),
+        buildDir: `${id}/vcatalog`, downloadFile, downloadSize, webZipFile, webZipSize, webSize: g.external ? Math.round((Number(g.webMb) || 0) * 1024 * 1024) : dirSize(buildDir),
         status: g.status === 'hidden' ? 'hidden' : 'published', featured: Boolean(g.featured),
         // Newest first on the shelf follows the catalogue order: the first entry is the newest.
         createdAt: Date.now() - i * 1000,

@@ -46,6 +46,27 @@ describe('community: ratings, mailbox, upcoming and release notes', () => {
     assert.deepEqual(list[0].genres, ['Acción']);
   });
 
+  test('a game hosted elsewhere plays at its own https address and offers no download', async () => {
+    const add = (id, title, external) => app.ctx.games.insertPrepared({
+      id, title, tagline: '', description: '', coverFile: null, buildDir: `${id}/vcatalog`, webZipFile: null, webZipSize: null,
+      webSize: 500 * 1024 * 1024, createdAt: 1, meta: { external, requires: 'Chrome o Edge' },
+    });
+    add('e'.repeat(16), 'Fuera', 'https://juego.example.com/');
+    add('f'.repeat(16), 'Malo', 'javascript:alert(1)');
+    try {
+      const body = await (await fetch(`${app.site}/juegos/fuera`)).text();
+      assert.match(body, /data-play="https:\/\/juego\.example\.com\/"[^>]* data-external/);
+      assert.match(body, /500 MB\. Chrome o Edge/);
+      assert.ok(!(await (await fetch(`${app.site}/juegos`)).text()).includes('/juegos/fuera/descargar'));
+      assert.ok(!body.includes('/juegos/fuera/descargar'));
+      const bad = await (await fetch(`${app.site}/juegos/malo`)).text();
+      assert.ok(!bad.includes('javascript:') && !bad.includes('data-external'));
+    } finally {
+      app.db.prepare("DELETE FROM games WHERE slug IN ('fuera','malo')").run();
+      app.ctx.games.invalidate();
+    }
+  });
+
   test('game page shows genres, the «Actualizado» badge, escaped release notes and the gallery', async () => {
     const body = await (await fetch(`${app.site}/juegos/${game.slug}`)).text();
     assert.match(body, /class="genre">Acción</);

@@ -63,6 +63,10 @@ La contraseña y la clave 2FA **no** van en `.env`: `npm run setup-admin` las gu
 3. Opcional: una **descarga aparte** en ZIP (por ejemplo, la versión de escritorio). Si no la subes, la gente descarga la versión web.
 4. Publicado u oculto, y si quieres destacarlo en la portada.
 
+## Juegos alojados fuera (Unreal)
+
+Un juego demasiado grande para el repositorio lleva en `games-dist/catalog.json` `"external": "https://…"` en lugar de `"zip"`, con `"webMb"` (lo que se descarga al jugar) y, si hace falta, `"requires"` (una frase con lo que necesita). **Jugar** abre esa dirección en la misma pestaña, sin iframe: los juegos de Unreal necesitan una página con COOP y COEP.
+
 ## Descarga aparte (versión de escritorio)
 
 En `games-dist/catalog.json`, un juego puede llevar `"download": "<archivo>.zip"`: ese ZIP se ofrece en el botón **Descargar versión de escritorio** en lugar del ZIP de la versión web.
