@@ -4,7 +4,7 @@
     "tagline": "Acción y aventura entre yōkai, gigantes y ruinas, en un mundo de bloques.",
     "description": "Eliges arma (espada, espadón, arco o báculo) y sales a recorrer cuatro tierras: la selva y las ruinas de Viva Verde, el Desierto con sus tumbas y su pirámide, las nieves de Frostheim y los bosques japoneses de Kagehara.\n\nPor el camino hay misiones, cofres, zonas secretas, una forja para tus armas, monturas y mascotas. Y jefes: el Conde Hernend, Hrafn o el Shōgun Yōkai, que pelea en varias fases.\n\nEstá hecho con Unreal Engine y se juega en el navegador, con Chrome o Edge en un ordenador. La primera vez tarda en cargar. Tu progreso se guarda en tu navegador.",
     "external": "https://paurlop.github.io/parolia/",
-    "webMb": 870,
+    "webMb": 625,
     "requires": "Necesita Chrome o Edge en un ordenador.",
     "cover": "parolia-portada.webp",
     "genres": [
@@ -19,6 +19,17 @@
     ],
     "trailer": "parolia-trailer.mp4",
     "changelog": [
+      {
+        "date": "2026-12-24",
+        "title": "Armaduras, forja y combate nuevos",
+        "items": [
+          "Diez armaduras nuevas, con calidad de mala a muy buena y vida al azar.",
+          "Los enemigos sueltan armaduras: quedan en el suelo bajo una columna de luz.",
+          "Forja rehecha: calienta, martilla y templa tú cada pieza.",
+          "Los cuatro estilos de combate y sus 24 evoluciones, con efectos en 3D.",
+          "Enemigos con sus propios ataques, estructuras arregladas y mejor rendimiento."
+        ]
+      },
       {
         "date": "2026-12-23",
         "title": "Parolia llega a la estantería",
