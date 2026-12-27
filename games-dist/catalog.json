@@ -466,21 +466,39 @@
   },
   {
     "title": "Blitz Kart",
-    "tagline": "Karts arcade en 3D: 18 circuitos, copas y online con tus amigos.",
-    "description": "Carreras de karts arcade en 3D con 18 circuitos: ciudad de neón, volcán, espacio, una pista en el cielo que se cruza en ala delta, un tramo bajo el mar, una mina subterránea, un castillo encantado y la Autopista Arcoíris.\n\nOcho pilotos con su propio kart, 12 objetos, túneles, bifurcaciones, cañones y circuitos que cambian en la última vuelta. Juega copas de 4 carreras con podio, contrarreloj contra tu fantasma, o crea una sala online y pasa el código a tus amigos.\n\nSe juega con teclado o mando. Tu progreso se guarda en tu navegador.",
+    "tagline": "Karts hechos con trastos que se rompen de verdad, en pistas siempre distintas.",
+    "description": "Una bañera, una lavadora, un piano con ruedas… Hay doce vehículos hechos con trastos, cada uno con su piloto y su estela. Cuatro son tuyos desde el principio y los otros ocho se compran con las monedas que ganas. Corres contra siete rivales.\n\nCada partida son tres carreras y la última vale el doble. Las pistas se montan al azar en cinco sitios: un desguace, la ciudad de Villabollo, una mina de cristales, el espacio y el Polo. Cada uno tiene sus peligros: prensas, un dragón, un agujero negro, avalanchas o pingüinos que cruzan la pista.\n\nLos choques rompen el motor, las ruedas, el chasis y el alerón, y los daños pasan a la carrera siguiente. Puedes parar en el taller, donde un pulpo te arregla el coche: si aciertas el momento, tarda la mitad. Entre carreras eliges una carta que cambia las reglas para ti.\n\nEn la tienda también hay personajes, souvenirs y estelas. Se juega con teclado, mando o pantalla táctil, y tu progreso se guarda en tu navegador.",
     "zip": "blitz-kart.zip",
     "cover": "blitz-kart-portada.webp",
     "genres": [
       "Carreras",
-      "Multijugador"
+      "Acción"
     ],
     "screenshots": [
       "blitz-kart-captura-1.jpg",
       "blitz-kart-captura-2.jpg",
-      "blitz-kart-captura-3.jpg"
+      "blitz-kart-captura-3.jpg",
+      "blitz-kart-captura-4.jpg",
+      "blitz-kart-captura-5.jpg",
+      "blitz-kart-captura-6.jpg",
+      "blitz-kart-captura-7.jpg",
+      "blitz-kart-captura-8.jpg"
     ],
     "trailer": "blitz-kart-trailer.mp4",
     "changelog": [
+      {
+        "date": "2026-12-27",
+        "title": "Versión 2.0: un juego nuevo",
+        "items": [
+          "Blitz Kart, hecho otra vez desde cero, con dibujo de cómic en 3D.",
+          "Doce vehículos con piloto, estela y piezas que se rompen.",
+          "Cinco sitios con pistas que se montan al azar: desguace, Villabollo, mina, espacio y Polo.",
+          "Taller en mitad de la carrera, cinco objetos y cartas entre carreras.",
+          "Tienda con personajes, souvenirs y estelas, y 16 logros.",
+          "Dos cámaras: desde detrás y en primera persona.",
+          "El modo online, las copas y la contrarreloj de la versión anterior no están en esta."
+        ]
+      },
       {
         "date": "2026-11-03",
         "title": "Versión 1.4",
@@ -515,32 +533,51 @@
           "W",
           "S"
         ],
-        "action": "Acelerar y frenar"
+        "action": "Acelerar y frenar (o las flechas)"
       },
       {
         "keys": [
           "A",
           "D"
         ],
-        "action": "Girar"
+        "action": "Girar (o las flechas)"
       },
       {
         "keys": [
-          "Shift"
+          "Espacio"
         ],
-        "action": "Saltar; mantén pulsado para derrapar (o Espacio)"
+        "action": "Derrapar: al soltar, turbo. En el taller, pulsa cuando la flecha esté en verde"
       },
       {
         "keys": [
           "E"
         ],
-        "action": "Usar el objeto (o X, o Ctrl)"
+        "action": "Usar el objeto"
       },
       {
         "keys": [
-          "Esc"
+          "S",
+          "E"
         ],
-        "action": "Pausa (o P)"
+        "action": "Con la llave inglesa, repararte"
+      },
+      {
+        "keys": [
+          "Q"
+        ],
+        "action": "Mirar atrás"
+      },
+      {
+        "keys": [
+          "C"
+        ],
+        "action": "Cambiar de cámara"
+      },
+      {
+        "keys": [
+          "P"
+        ],
+        "action": "Pausa (o Esc)"
       },
       {
         "keys": [
