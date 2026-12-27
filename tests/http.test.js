@@ -121,6 +121,12 @@ describe('security headers and routing', () => {
   });
 
   test('robots.txt does not reveal ADMIN_PATH; non-GET on public routes is 405', async () => {
+    const map = await fetch(app.site + '/sitemap.xml');
+    assert.equal(map.status, 200);
+    assert.ok((await map.text()).includes(`<loc>${app.siteOrigin}/juegos</loc>`));
+    const home = await (await fetch(app.site + '/')).text();
+    assert.ok(home.includes('"alternateName":["parolo games"'));
+    assert.ok(home.includes(`rel="canonical" href="${app.siteOrigin}/"`));
     const r = await fetch(app.site + '/robots.txt');
     assert.ok(!(await r.text()).includes(app.adminPath));
     assert.equal((await fetch(app.site + '/', { method: 'POST' })).status, 405);

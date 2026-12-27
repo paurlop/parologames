@@ -24,7 +24,7 @@ export function publicRouter(ctx, limiters) {
   const wantsJson = (req) => (req.get('accept') || '').includes('application/json') || req.is('application/json');
 
   r.get('/', (req, res) => {
-    render(res, renderSplash, { featured: games.featured(), latest: games.latestPublished(4) });
+    render(res, renderSplash, { featured: games.featured(), latest: games.latestPublished(4), siteOrigin: config.siteOrigin, verification: config.googleVerification });
   });
 
   r.get('/juegos', async (req, res, next) => {
@@ -37,7 +37,7 @@ export function publicRouter(ctx, limiters) {
     const result = games.listPublished(page);
     if (page > result.totalPages) return next(httpError(404));
     const ratings = await community.summaries();
-    render(res, renderCatalog, { games: result.games, page, totalPages: result.totalPages, total: result.total, ratings, upcomingCount: games.upcoming().length });
+    render(res, renderCatalog, { games: result.games, page, totalPages: result.totalPages, total: result.total, ratings, upcomingCount: games.upcoming().length, siteOrigin: config.siteOrigin });
   });
 
   // Índice para el buscador de la cabecera (los mismos datos que ya enseña la estantería).
@@ -187,9 +187,21 @@ export function publicRouter(ctx, limiters) {
 
   r.get('/privacidad', (req, res) => { render(res, renderPrivacy, {}); });
 
+  // Lista de páginas para los buscadores.
+  r.get('/sitemap.xml', (req, res) => {
+    const list = [];
+    for (let p = 1, last = 1; p <= last; p++) { const l = games.listPublished(p); last = l.totalPages; list.push(...l.games); }
+    const urls = [['/'], ['/juegos'], ...list.map((g) => [`/juegos/${g.slug}`, g.changelog?.[0]?.date]), ['/proximamente'], ['/buzon'], ['/privacidad']];
+    res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(([u, d]) => `<url><loc>${config.siteOrigin}${u}</loc>${d ? `<lastmod>${d.slice(0, 10)}</lastmod>` : ''}</url>`).join('\n')}
+</urlset>
+`);
+  });
+
   r.get('/robots.txt', (req, res) => {
     res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=86400')
-      .send('User-agent: *\nAllow: /\nDisallow: /juegos/*/descargar\nDisallow: /buzon/mensajes\nDisallow: /cuenta\nDisallow: /entrar/\n');
+      .send('User-agent: *\nAllow: /\nDisallow: /juegos/*/descargar\nDisallow: /buzon/mensajes\nDisallow: /cuenta\nDisallow: /entrar/\n' + `\nSitemap: ${config.siteOrigin}/sitemap.xml\n`);
   });
 
   r.get('/favicon.ico', (req, res) => {

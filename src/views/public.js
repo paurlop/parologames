@@ -20,7 +20,7 @@ function scene(game, { live = false } = {}) {
 }
 
 /** GET / — the lens: the featured game seen through the aperture; «Entrar» opens it until it fills the screen. */
-export function renderSplash({ featured = null, latest = [], assetVersion, csp, account } = {}) {
+export function renderSplash({ featured = null, latest = [], siteOrigin = '', verification = '', assetVersion, csp, account } = {}) {
   const newest = dedupe([featured, ...latest]).slice(0, 7);
   const [lead, ...rest] = newest;
   const arrivals = newest.slice(0, 3);
@@ -75,7 +75,12 @@ export function renderSplash({ featured = null, latest = [], assetVersion, csp, 
 </main>`;
   return layout({
     title: '',
-    description: 'parologames: juegos para jugar gratis en el navegador o descargar.',
+    pageTitle: 'parologames: juegos gratis para jugar en el navegador',
+    description: `parologames: juegos gratis para jugar en el navegador o descargar${newest.length ? `. ${newest.map((g) => g.title).join(', ')}` : ''}.`,
+    url: siteOrigin ? `${siteOrigin}/` : '',
+    image: siteOrigin && lead?.heroShot ? `${siteOrigin}${lead.heroShot}` : '',
+    verification,
+    schema: siteOrigin ? { '@context': 'https://schema.org', '@type': 'WebSite', name: 'parologames', alternateName: ['parolo games', 'Parolo Games'], url: `${siteOrigin}/`, inLanguage: 'es' } : null,
     variant: 'splash',
     scripts: ['site.js'],
     preload: lead?.heroShot ? safeUrl(lead.heroShot) : '',
@@ -112,7 +117,7 @@ function spine(game) {
 }
 
 /** GET /juegos — the full shelf, newest first, paginated. */
-export function renderCatalog({ games = [], page = 1, totalPages = 1, total, ratings = {}, upcomingCount = 0, assetVersion, csp, account } = {}) {
+export function renderCatalog({ games = [], page = 1, totalPages = 1, total, ratings = {}, upcomingCount = 0, siteOrigin = '', assetVersion, csp, account } = {}) {
   const count = Number.isFinite(total) ? total : games.length;
   const featured = page === 1 ? games.find((g) => g.featured) : null;
   const body = html`<main id="main" class="catalog${featured ? ' has-feature' : ''}">
@@ -133,6 +138,7 @@ export function renderCatalog({ games = [], page = 1, totalPages = 1, total, rat
     title: page > 1 ? `Juegos, página ${page}` : 'Juegos',
     active: 'juegos',
     description: 'Todos los juegos de parologames, para jugar en el navegador o descargar.',
+    url: siteOrigin ? `${siteOrigin}/juegos${page > 1 ? `?pagina=${page}` : ''}` : '',
     scripts: ['site.js'],
     preload: featured?.heroShot ? safeUrl(featured.heroShot) : '',
     assetVersion,
@@ -349,6 +355,11 @@ export function renderGame({ game, playUrl, bridgeUrl = '', rating = { avg: 0, c
     description: game.tagline || `Juega a ${game.title} en parologames.`,
     image: siteOrigin && ogImage ? `${siteOrigin}${ogImage}` : '',
     url: siteOrigin ? `${siteOrigin}${gameHref(game)}` : '',
+    schema: siteOrigin ? {
+      '@context': 'https://schema.org', '@type': 'VideoGame', name: game.title, url: `${siteOrigin}${gameHref(game)}`, inLanguage: 'es',
+      ...(game.tagline ? { description: game.tagline } : {}), ...(ogImage ? { image: `${siteOrigin}${ogImage}` } : {}), ...(game.genres?.length ? { genre: game.genres } : {}),
+      isAccessibleForFree: true, publisher: { '@type': 'Organization', name: 'parologames', url: `${siteOrigin}/` },
+    } : null,
     active: 'juegos',
     scripts: cloud ? ['site.js', 'cloud.js', 'player.js'] : ['site.js', 'player.js'],
     assetVersion,

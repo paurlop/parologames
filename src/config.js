@@ -12,7 +12,7 @@ export class ConfigError extends Error {
 }
 
 const DEV_IP_HASH_SALT = 'dev-only-insecure-ip-hash-salt-change-me-0000';
-const RESERVED_PREFIXES = ['/juegos', '/static', '/media', '/healthz', '/readyz', '/robots.txt', '/favicon.ico', '/play', '/entrar', '/cuenta', '/api', '/privacidad'];
+const RESERVED_PREFIXES = ['/juegos', '/static', '/media', '/healthz', '/readyz', '/robots.txt', '/sitemap.xml', '/favicon.ico', '/play', '/entrar', '/cuenta', '/api', '/privacidad'];
 
 /** Rutas de datos dentro de DATA_DIR (absolutas). */
 export function dataPaths(dataDir) {
@@ -189,6 +189,8 @@ export function loadConfig(env = process.env) {
     buzonPassword,
     upstash,
     google,
+    // Código de Google Search Console; se acepta la etiqueta entera o solo su contenido.
+    googleVerification: /^(?:.*content=["'])?([\w=-]{20,100})(?:["'].*)?$/s.exec((env.GOOGLE_SITE_VERIFICATION || '').trim().replace(/^["']|["']$/g, ''))?.[1] ?? '',
     adminPath,
     dataDir,
     paths: dataPaths(dataDir),

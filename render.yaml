@@ -44,6 +44,9 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      # Código que da Google Search Console (método «Etiqueta HTML») para que la web salga en el buscador.
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
       # Contraseña para leer los mensajes del buzón en /buzon/mensajes (10+ caracteres).
       - key: BUZON_PASSWORD
         sync: false

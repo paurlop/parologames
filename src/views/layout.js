@@ -21,9 +21,9 @@ const HEAD_STATE = "(function(c){c.add('js');try{var s=sessionStorage;if(s.getIt
  * @param {{nonce?: string}} [o.csp]
  * @param {*} o.body                  SafeHtml for <body> content
  */
-export function layout({ title, description, variant = 'site', scripts = [], noindex = false, assetVersion, csp = {}, body, header = true, image = '', url = '', active = '', preload = '', tone = '', account = null }) {
+export function layout({ title, description, variant = 'site', scripts = [], noindex = false, assetVersion, csp = {}, body, header = true, image = '', url = '', active = '', preload = '', tone = '', account = null, pageTitle = '', schema = null, verification = '' }) {
   const v = assetVersion;
-  const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+  const fullTitle = pageTitle || (title ? `${title} · ${SITE_NAME}` : SITE_NAME);
   return html`<!doctype html>
 <html lang="es">
 <head>
@@ -31,6 +31,8 @@ export function layout({ title, description, variant = 'site', scripts = [], noi
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${fullTitle}</title>
 ${description ? html`<meta name="description" content="${description}">` : ''}
+${verification ? html`<meta name="google-site-verification" content="${verification}">` : ''}
+${schema ? html`<script type="application/ld+json">${raw(JSON.stringify(schema).replace(/</g, '\\u003c'))}</script>` : ''}
 ${noindex ? html`<meta name="robots" content="noindex, nofollow">` : ''}
 ${variant === 'admin'
   ? html`<meta name="color-scheme" content="light dark">
