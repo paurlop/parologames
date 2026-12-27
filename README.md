@@ -69,7 +69,7 @@ Un juego demasiado grande para el repositorio lleva en `games-dist/catalog.json`
 
 ## Descarga aparte (versión de escritorio)
 
-En `games-dist/catalog.json`, un juego puede llevar `"download": "<archivo>.zip"`: ese ZIP se ofrece en el botón **Descargar versión de escritorio** en lugar del ZIP de la versión web.
+En `games-dist/catalog.json`, un juego puede llevar `"download": "<archivo>.zip"`: ese ZIP se ofrece en el botón **Descargar versión de escritorio** en lugar del ZIP de la versión web. Con `"onlineOnly": true` no hay botón de descarga: para juegos hechos con módulos de JavaScript, que no arrancan abriendo el archivo con doble clic.
 
 Otros campos opcionales de cada juego: `cover` (portada vertical 3:4, sin texto), `hero` (panorámica 16:9 del escaparate), `tone` (la luz que da a la web: `pitch`, `amethyst`, `sky` o `ember`), `controls` (`[{ "keys": ["W", "S"], "action": "Acelerar y frenar" }]`), `genres`, `screenshots`, `trailer` y `changelog`.
 

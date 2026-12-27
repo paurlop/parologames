@@ -62,7 +62,7 @@ async function main() {
         fs.writeFileSync(path.join(paths.covers, coverFile), buf);
       }
 
-      const webZipFile = g.external ? null : `${id}${'0'.repeat(16)}.zip`;
+      const webZipFile = g.external || g.onlineOnly ? null : `${id}${'0'.repeat(16)}.zip`;
       const webZipSize = webZipFile ? (await writeZipFromDir(buildDir, path.join(paths.downloads, webZipFile))).size : null;
 
       // Descarga aparte (por ejemplo, la versión de escritorio): un ZIP de games-dist que se ofrece en lugar del de la versión web.
@@ -84,6 +84,7 @@ async function main() {
         tone: g.tone ?? null,
         controls: Array.isArray(g.controls) ? g.controls : [],
         external: g.external ?? null,
+        onlineOnly: Boolean(g.onlineOnly),
         requires: g.requires ?? '',
       };
       games.insertPrepared({

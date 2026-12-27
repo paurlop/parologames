@@ -585,6 +585,7 @@
         ],
         "action": "También se puede jugar con mando"
       }
-    ]
+    ],
+    "onlineOnly": true
   }
 ]

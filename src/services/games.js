@@ -71,13 +71,13 @@ export function parseMeta(json) {
     action: str(c?.action, 80),
   })).filter((c) => c.keys.length && c.action).slice(0, 14);
   const tone = TONES.includes(m.tone) ? m.tone : null;
-  return { genres, shots, heroShot, trailer: mediaUrl(m.trailer), changelog, controls, tone, externalUrl: httpsUrl(m.external), requires: str(m.requires, 140) };
+  return { genres, shots, heroShot, trailer: mediaUrl(m.trailer), changelog, controls, tone, externalUrl: httpsUrl(m.external), onlineOnly: m.onlineOnly === true, requires: str(m.requires, 140) };
 }
 
 /** Objeto `game` para las vistas: nunca contiene rutas de disco. */
 export function toView(row) {
   if (!row) return null;
-  const separate = Boolean(row.download_file);
+  const separate = Boolean(row.download_file), meta = parseMeta(row.meta_json);
   return {
     id: row.id,
     slug: row.slug,
@@ -86,6 +86,8 @@ export function toView(row) {
     description: row.description,
     coverUrl: row.cover_file ? `/media/portadas/${row.cover_file}` : null,
     hasDownload: separate || Boolean(row.web_zip_file),
+    // Hay botón de descarga salvo en los juegos de fuera y en los que solo funcionan servidos desde una web («onlineOnly»).
+    downloadable: separate || Boolean(row.web_zip_file) || Boolean(row.web_size && !meta.externalUrl && !meta.onlineOnly),
     hasSeparateDownload: separate,
     downloadSize: separate ? Number(row.download_size) : (row.web_zip_file ? Number(row.web_zip_size) : 0),
     webSize: Number(row.web_size),
@@ -93,7 +95,7 @@ export function toView(row) {
     featured: Boolean(row.featured),
     createdAt: new Date(Number(row.created_at)).toISOString(),
     updatedAt: new Date(Number(row.updated_at)).toISOString(),
-    ...withUpdated(parseMeta(row.meta_json)),
+    ...withUpdated(meta),
   };
 }
 

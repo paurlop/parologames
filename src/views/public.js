@@ -166,7 +166,7 @@ function lede(text) {
 function heroData(game) {
   return {
     href: gameHref(game),
-    dl: game.hasDownload || (game.webSize && !game.externalUrl) ? (game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar') : '',
+    dl: game.downloadable ? (game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar') : '',
     sub: game.tagline || lede(game.description),
     bg: game.heroShot ? safeUrl(game.heroShot) : '',
     genres: (game.genres || []).slice(0, 3),
@@ -300,7 +300,7 @@ export function renderGame({ game, playUrl, rating = { avg: 0, count: 0 }, siteO
         ${game.hasSeparateDownload ? html`<div><dt>Escritorio</dt><dd>${size}</dd></div>` : ''}
         ${updated ? html`<div><dt>Última versión</dt><dd><time datetime="${updated.slice(0, 10)}">${formatDate(updated)}</time></dd></div>` : ''}
       </dl>
-      ${game.externalUrl && !game.hasDownload ? '' : html`<a class="btn btn-glass" href="${dl}" download>${icon('download')}${game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar'}</a>`}
+      ${!game.downloadable ? '' : html`<a class="btn btn-glass" href="${dl}" download>${icon('download')}${game.hasSeparateDownload ? 'Descargar versión de escritorio' : 'Descargar'}</a>`}
     </div>
   </section>
 
