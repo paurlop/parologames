@@ -12,7 +12,7 @@ export class ConfigError extends Error {
 }
 
 const DEV_IP_HASH_SALT = 'dev-only-insecure-ip-hash-salt-change-me-0000';
-const RESERVED_PREFIXES = ['/juegos', '/static', '/media', '/healthz', '/readyz', '/robots.txt', '/favicon.ico', '/play'];
+const RESERVED_PREFIXES = ['/juegos', '/static', '/media', '/healthz', '/readyz', '/robots.txt', '/favicon.ico', '/play', '/entrar', '/cuenta', '/api', '/privacidad'];
 
 /** Rutas de datos dentro de DATA_DIR (absolutas). */
 export function dataPaths(dataDir) {
@@ -155,9 +155,23 @@ export function loadConfig(env = process.env) {
   if (upUrl || upToken) {
     let u = null;
     try { u = new URL(upUrl); } catch { /* abajo */ }
-    if (!u || u.protocol !== 'https:') warnings.push('UPSTASH_REDIS_REST_URL no es la REST URL https de Upstash: valoraciones y buzón se guardan en el disco.');
+    if (!u || (u.protocol !== 'https:' && (isProd || u.hostname !== '127.0.0.1'))) warnings.push('UPSTASH_REDIS_REST_URL no es la REST URL https de Upstash: valoraciones y buzón se guardan en el disco.');
     else if (!upToken) warnings.push('Falta UPSTASH_REDIS_REST_TOKEN: valoraciones y buzón se guardan en el disco.');
     else upstash = { url: u.origin, token: upToken };
+  }
+
+  // Cuentas: entrar con Google y guardar las partidas. Sin las dos claves, la web funciona sin cuentas.
+  const gId = unquote(env.GOOGLE_CLIENT_ID);
+  const gSecret = unquote(env.GOOGLE_CLIENT_SECRET);
+  let google = null;
+  if (gId || gSecret) {
+    if (!gId || !gSecret) warnings.push('Faltan GOOGLE_CLIENT_ID o GOOGLE_CLIENT_SECRET: la web funciona sin cuentas.');
+    else if (isProd && !upstash) warnings.push('Las cuentas necesitan Upstash (UPSTASH_REDIS_REST_URL y TOKEN): sin él se perderían las partidas. La web funciona sin cuentas.');
+    else {
+      // GOOGLE_FAKE: un Google de mentira para probar en local; en producción se ignora.
+      const fake = !isProd && unquote(env.GOOGLE_FAKE);
+      google = { clientId: gId, clientSecret: gSecret, authUrl: fake ? `${fake}/auth` : 'https://accounts.google.com/o/oauth2/v2/auth', tokenUrl: fake ? `${fake}/token` : 'https://oauth2.googleapis.com/token', issuers: ['https://accounts.google.com', 'accounts.google.com'] };
+    }
   }
 
   const config = {
@@ -174,6 +188,7 @@ export function loadConfig(env = process.env) {
     gamesImgSrc,
     buzonPassword,
     upstash,
+    google,
     adminPath,
     dataDir,
     paths: dataPaths(dataDir),

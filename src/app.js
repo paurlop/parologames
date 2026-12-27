@@ -9,6 +9,8 @@ import { siteHeaders } from './security/headers.js';
 import { createLimiters } from './security/limits.js';
 import { healthRouter } from './routes/health.js';
 import { publicRouter } from './routes/public.js';
+import { accountsRouter } from './routes/accounts.js';
+import { parseCookies } from './security/cookies.js';
 import { adminRouter } from './routes/admin.js';
 import { renderError } from './views/index.js';
 import { render } from './render.js';
@@ -61,7 +63,7 @@ export function accessLog(ctx, { adminPath } = {}) {
       ctx.logger.info('http', {
         reqId: res.locals.reqId,
         method: req.method,
-        path: isAdmin ? p : raw.slice(0, 512),
+        path: isAdmin || p.startsWith('/entrar') ? p : raw.slice(0, 512), // sin códigos de Google en el registro
         status: res.statusCode,
         ms: Number((process.hrtime.bigint() - start) / 1000n) / 1000,
         bytes: Number(res.getHeader('Content-Length')) || undefined,
@@ -110,6 +112,7 @@ export function createApp({ db, config, logger }) {
     render(res, renderError, { status }, status);
   };
   const limiters = createLimiters(config, onLimit);
+  const { accounts } = ctx;
 
   app.use(requestContext(assetVersion));
   app.use(accessLog(ctx, { adminPath: config.adminPath }));
@@ -129,12 +132,16 @@ export function createApp({ db, config, logger }) {
     setHeaders: (res) => { res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); },
   }));
 
+  // La cabecera enseña «Entrar» o «Mi cuenta» según haya cookie; si vale o no se comprueba al usarla.
+  if (accounts.enabled) app.use((req, res, next) => { res.locals.account = { signedIn: Boolean(parseCookies(req.headers.cookie)[accounts.cookieName]) }; next(); });
+
   // Solo GET/HEAD fuera del panel.
   app.use((req, res, next) => {
     const p = req.path;
     const inAdmin = p === config.adminPath || p.startsWith(config.adminPath + '/');
     // Únicas escrituras públicas: valorar un juego y el buzón (comprueban el origen y tienen límite propio).
-    const publicPost = req.method === 'POST' && (p === '/buzon' || /^\/juegos\/[a-z0-9-]{1,80}\/valorar$/.test(p));
+    const publicPost = req.method === 'POST' && (p === '/buzon' || /^\/juegos\/[a-z0-9-]{1,80}\/valorar$/.test(p)
+      || (accounts.enabled && /^\/(cuenta|api\/partidas)\/[a-z0-9/-]{1,120}$/.test(p)));
     if (!inAdmin && !publicPost && req.method !== 'GET' && req.method !== 'HEAD') {
       res.set('Allow', 'GET, HEAD');
       return next(Object.assign(new Error('method not allowed'), { status: 405 }));
@@ -143,6 +150,7 @@ export function createApp({ db, config, logger }) {
   });
 
   app.use(publicRouter(ctx, limiters));
+  if (accounts.enabled) app.use(accountsRouter(ctx, limiters));
   if (config.adminEnabled) app.use(config.adminPath, adminRouter(ctx, limiters));
 
   app.use((req, res, next) => next(Object.assign(new Error('not found'), { status: 404 })));

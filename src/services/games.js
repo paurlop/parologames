@@ -71,7 +71,11 @@ export function parseMeta(json) {
     action: str(c?.action, 80),
   })).filter((c) => c.keys.length && c.action).slice(0, 14);
   const tone = TONES.includes(m.tone) ? m.tone : null;
-  return { genres, shots, heroShot, trailer: mediaUrl(m.trailer), changelog, controls, tone, externalUrl: httpsUrl(m.external), onlineOnly: m.onlineOnly === true, requires: str(m.requires, 140) };
+  // Dónde guarda el juego la partida en el navegador, para poder copiarla a la cuenta: claves, prefijos y, en Unity, su IndexedDB.
+  const names = (a) => (Array.isArray(a) ? a : []).map((k) => str(k, 60)).filter(Boolean).slice(0, 20);
+  const sv = m.saves && typeof m.saves === 'object' ? { keys: names(m.saves.keys), prefixes: names(m.saves.prefixes), unity: m.saves.unity === true } : null;
+  const saves = sv && (sv.keys.length || sv.prefixes.length || sv.unity) ? sv : null;
+  return { genres, shots, heroShot, trailer: mediaUrl(m.trailer), changelog, controls, tone, externalUrl: httpsUrl(m.external), onlineOnly: m.onlineOnly === true, saves, requires: str(m.requires, 140) };
 }
 
 /** Objeto `game` para las vistas: nunca contiene rutas de disco. */

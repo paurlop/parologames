@@ -21,7 +21,7 @@ const HEAD_STATE = "(function(c){c.add('js');try{var s=sessionStorage;if(s.getIt
  * @param {{nonce?: string}} [o.csp]
  * @param {*} o.body                  SafeHtml for <body> content
  */
-export function layout({ title, description, variant = 'site', scripts = [], noindex = false, assetVersion, csp = {}, body, header = true, image = '', url = '', active = '', preload = '', tone = '' }) {
+export function layout({ title, description, variant = 'site', scripts = [], noindex = false, assetVersion, csp = {}, body, header = true, image = '', url = '', active = '', preload = '', tone = '', account = null }) {
   const v = assetVersion;
   const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
   return html`<!doctype html>
@@ -51,9 +51,9 @@ ${image ? html`<meta property="og:image" content="${image}"><meta name="twitter:
 </head>
 <body class="v-${variant}${tone ? ` tone-${tone}` : ''}">
 <a class="skip" href="#main">Saltar al contenido</a>
-${header && variant !== 'splash' ? siteHeader(variant, active) : ''}
+${header && variant !== 'splash' ? siteHeader(variant, active, account) : ''}
 ${body}
-${variant !== 'admin' ? siteFooter() : ''}
+${variant !== 'admin' ? siteFooter(account) : ''}
 ${scripts.map((s) => html`<script src="${asset(`js/${s}`, v)}" nonce="${csp.nonce ?? ''}" defer></script>`)}
 </body>
 </html>`;
@@ -63,7 +63,7 @@ const NAV = [['/juegos', 'Juegos', 'juegos'], ['/proximamente', 'Próximamente',
 
 const wordmark = html`<span class="wm-parolo">parolo</span><span class="wm-games">games</span>`;
 
-function siteHeader(variant, active = '') {
+function siteHeader(variant, active = '', account = null) {
   return html`<header class="topbar" data-topbar>
   <div class="topbar-in">
   <a class="wordmark" href="/" aria-label="parologames, inicio">${wordmark}</a>
@@ -79,18 +79,18 @@ function siteHeader(variant, active = '') {
       <p class="qs-empty" data-search-empty hidden>Ningún juego encaja con esa búsqueda.</p>
     </div>
     <span class="visually-hidden" role="status" aria-live="polite" data-search-status></span>
-  </form>`
+  </form>${account ? html`<a class="topbar-account${active === 'cuenta' ? ' is-on' : ''}" href="${account.signedIn ? '/cuenta' : '/entrar'}">${icon('user')}<span>${account.signedIn ? 'Mi cuenta' : 'Entrar'}</span></a>` : ''}`
     : html`<span class="led" aria-hidden="true"></span>`}
   </div>
 </header>`;
 }
 
-function siteFooter() {
+function siteFooter(account) {
   return html`<footer class="foot">
   <div class="foot-in">
-    <p class="foot-lead">Sin cuentas. Sin anuncios.</p>
+    <p class="foot-lead">${account ? 'Juega sin cuenta. Sin anuncios.' : 'Sin cuentas. Sin anuncios.'}</p>
     <p class="foot-text">Juegos para jugar en el navegador o descargar. Si algo falla o se te ocurre una idea, <a class="textlink" href="/buzon">escribe al buzón</a>.</p>
-    <nav class="foot-nav" aria-label="Pie de página">${NAV.map(([href, text]) => html`<a href="${href}">${text}</a>`)}</nav>
+    <nav class="foot-nav" aria-label="Pie de página">${NAV.map(([href, text]) => html`<a href="${href}">${text}</a>`)}<a href="/privacidad">Privacidad</a></nav>
     <p class="foot-mark" aria-hidden="true">${wordmark}</p>
     <p class="foot-small">© ${new Date().getFullYear()} parologames</p>
   </div>

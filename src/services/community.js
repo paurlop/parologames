@@ -8,13 +8,13 @@ const FEEDBACK_KEEP = 1000;
 const SUMMARY_TTL_MS = 60_000;
 
 /** Upstash Redis por su API REST (sin dependencias). */
-function upstashClient({ url, token }) {
+export function upstashClient({ url, token }, timeout = 4000) {
   async function call(path, body) {
     const res = await fetch(`${url}${path}`, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(timeout),
     });
     if (!res.ok) throw Object.assign(new Error(`upstash ${res.status}`), { code: 'STORE_UNAVAILABLE' });
     return res.json();

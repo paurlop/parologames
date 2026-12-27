@@ -86,6 +86,7 @@ async function main() {
         external: g.external ?? null,
         onlineOnly: Boolean(g.onlineOnly),
         requires: g.requires ?? '',
+        saves: g.saves ?? null,
       };
       games.insertPrepared({
         meta,

@@ -97,6 +97,30 @@ const MIGRATIONS = [
     value TEXT NOT NULL
   ) STRICT;
   `,
+  // 3 — cuentas de jugadores (entrar con Google) y partidas guardadas
+  `
+  CREATE TABLE accounts (
+    uid TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    at INTEGER NOT NULL
+  ) STRICT;
+
+  CREATE TABLE account_sessions (
+    hash TEXT PRIMARY KEY,
+    uid TEXT NOT NULL,
+    exp INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX account_sessions_uid ON account_sessions (uid);
+
+  CREATE TABLE saves (
+    uid TEXT NOT NULL,
+    game TEXT NOT NULL,
+    v INTEGER NOT NULL,
+    data TEXT NOT NULL, h TEXT NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, dev TEXT NOT NULL,
+    data0 TEXT, h0 TEXT, n0 INTEGER, at0 INTEGER, dev0 TEXT,
+    PRIMARY KEY (uid, game)
+  ) STRICT;
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

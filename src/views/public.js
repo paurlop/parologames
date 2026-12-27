@@ -20,7 +20,7 @@ function scene(game, { live = false } = {}) {
 }
 
 /** GET / — the lens: the featured game seen through the aperture; «Entrar» opens it until it fills the screen. */
-export function renderSplash({ featured = null, latest = [], assetVersion, csp } = {}) {
+export function renderSplash({ featured = null, latest = [], assetVersion, csp, account } = {}) {
   const newest = dedupe([featured, ...latest]).slice(0, 7);
   const [lead, ...rest] = newest;
   const arrivals = newest.slice(0, 3);
@@ -81,6 +81,7 @@ export function renderSplash({ featured = null, latest = [], assetVersion, csp }
     preload: lead?.heroShot ? safeUrl(lead.heroShot) : '',
     assetVersion,
     csp,
+    account,
     body,
   }).toString();
 }
@@ -111,7 +112,7 @@ function spine(game) {
 }
 
 /** GET /juegos — the full shelf, newest first, paginated. */
-export function renderCatalog({ games = [], page = 1, totalPages = 1, total, ratings = {}, upcomingCount = 0, assetVersion, csp } = {}) {
+export function renderCatalog({ games = [], page = 1, totalPages = 1, total, ratings = {}, upcomingCount = 0, assetVersion, csp, account } = {}) {
   const count = Number.isFinite(total) ? total : games.length;
   const featured = page === 1 ? games.find((g) => g.featured) : null;
   const body = html`<main id="main" class="catalog${featured ? ' has-feature' : ''}">
@@ -136,6 +137,7 @@ export function renderCatalog({ games = [], page = 1, totalPages = 1, total, rat
     preload: featured?.heroShot ? safeUrl(featured.heroShot) : '',
     assetVersion,
     csp,
+    account,
     body,
   }).toString();
 }
@@ -242,7 +244,9 @@ function pager(page, totalPages) {
 }
 
 /** GET /juegos/:slug — the cartridge goes into the console. */
-export function renderGame({ game, playUrl, rating = { avg: 0, count: 0 }, siteOrigin = '', assetVersion, csp } = {}) {
+export function renderGame({ game, playUrl, bridgeUrl = '', rating = { avg: 0, count: 0 }, siteOrigin = '', assetVersion, csp, account } = {}) {
+  const canCloud = Boolean(account && game.saves && bridgeUrl);
+  const cloud = canCloud && account.signedIn;
   const dl = `${gameHref(game)}/descargar`;
   const web = formatSize(game.webSize);
   const size = formatSize(game.downloadSize || game.webSize);
@@ -294,6 +298,15 @@ export function renderGame({ game, playUrl, rating = { avg: 0, count: 0 }, siteO
         <p class="dock-help-note">Si no responde al teclado, haz clic dentro del juego. En pantalla completa, mantén pulsado <kbd>Esc</kbd> para salir.</p>
       </div>
     </div>
+    ${cloud ? html`<p class="cloud" role="status" data-cloud data-slug="${game.slug}" data-bridge="${safeUrl(bridgeUrl)}">${icon('check')}<span data-cloud-text>Tu partida se guardará en tu cuenta</span></p>
+    <dialog class="cloud-ask" data-cloud-ask aria-labelledby="ask-title">
+      <form method="dialog">
+        <h2 class="h-sec" id="ask-title" data-ask-title></h2>
+        <p class="muted" data-ask-text></p>
+        <button class="ask-opt" value="cloud"><strong data-ask-cloud-name></strong><span data-ask-cloud></span></button>
+        <button class="ask-opt" value="local"><strong data-ask-local-name></strong><span data-ask-local></span></button>
+      </form>
+    </dialog>` : canCloud ? html`<p class="cloud"><span><a class="textlink" href="/entrar?volver=${encodeURIComponent(gameHref(game))}">Entra con Google</a> para guardar tu partida y seguirla en otro dispositivo.</span></p>` : ''}
     <div class="player-bar">
       <dl class="specs">
         ${web ? html`<div><dt>Para jugar</dt><dd>${web}</dd></div>` : ''}
@@ -312,7 +325,7 @@ export function renderGame({ game, playUrl, rating = { avg: 0, count: 0 }, siteO
     ${game.controls?.length ? html`<div class="lcd">
       <h2 class="lcd-title">Controles</h2>
       ${controlsList(game.controls)}
-      <p class="lcd-foot">La partida se guarda en este navegador.</p>
+      <p class="lcd-foot">${cloud ? 'La partida se guarda en tu cuenta.' : 'La partida se guarda en este navegador.'}</p>
     </div>` : ''}
   </section>
 
@@ -337,9 +350,10 @@ export function renderGame({ game, playUrl, rating = { avg: 0, count: 0 }, siteO
     image: siteOrigin && ogImage ? `${siteOrigin}${ogImage}` : '',
     url: siteOrigin ? `${siteOrigin}${gameHref(game)}` : '',
     active: 'juegos',
-    scripts: ['site.js', 'player.js'],
+    scripts: cloud ? ['site.js', 'cloud.js', 'player.js'] : ['site.js', 'player.js'],
     assetVersion,
     csp,
+    account,
     body,
   }).toString();
 }
@@ -416,7 +430,7 @@ function latestNotes(games, max = 5) {
 }
 
 /** GET /proximamente — games in progress, plus what has just changed in the ones you can already play. */
-export function renderUpcoming({ upcoming = [], games = [], assetVersion, csp } = {}) {
+export function renderUpcoming({ upcoming = [], games = [], assetVersion, csp, account } = {}) {
   const notes = latestNotes(games);
   const body = html`<main id="main" class="page">
   <header class="wrap page-head">
@@ -458,7 +472,7 @@ export function renderUpcoming({ upcoming = [], games = [], assetVersion, csp } 
     <a class="btn btn-glass" href="/buzon">${icon('bulb')}Mandar una idea</a>
   </div></aside>
 </main>`;
-  return layout({ title: 'Próximamente', description: 'Los juegos que vienen a parologames.', active: 'proximamente', scripts: ['site.js'], assetVersion, csp, body }).toString();
+  return layout({ title: 'Próximamente', description: 'Los juegos que vienen a parologames.', active: 'proximamente', scripts: ['site.js'], assetVersion, csp, account, body }).toString();
 }
 
 const KIND_UI = {
@@ -475,7 +489,7 @@ const sentCard = html`<div class="sent" role="status" tabindex="-1" data-sent>
 </div>`;
 
 /** GET /buzon — ideas and bug reports, no account. Works without JS (plain form POST); site.js adds live validation and sending states. */
-export function renderBuzon({ games = [], values = {}, errors = {}, sent = false, assetVersion, csp } = {}) {
+export function renderBuzon({ games = [], values = {}, errors = {}, sent = false, assetVersion, csp, account } = {}) {
   const err = (k) => html`<p class="field-error" id="err-${k}" data-error="${k}"${errors[k] ? '' : html` hidden`}>${errors[k] || ''}</p>`;
   const len = String(values.message || '').length;
   const body = html`<main id="main" class="page">
@@ -522,11 +536,11 @@ export function renderBuzon({ games = [], values = {}, errors = {}, sent = false
     </div>
   </div>
 </main>`;
-  return layout({ title: 'Buzón', description: 'Manda ideas o avisa de fallos en los juegos de parologames.', active: 'buzon', scripts: ['site.js'], assetVersion, csp, body }).toString();
+  return layout({ title: 'Buzón', description: 'Manda ideas o avisa de fallos en los juegos de parologames.', active: 'buzon', scripts: ['site.js'], assetVersion, csp, account, body }).toString();
 }
 
 /** GET /buzon/mensajes — the owner's inbox (behind BUZON_PASSWORD). */
-export function renderBuzonInbox({ items = [], titles = {}, failed = false, backend = 'sqlite', assetVersion, csp } = {}) {
+export function renderBuzonInbox({ items = [], titles = {}, failed = false, backend = 'sqlite', assetVersion, csp, account } = {}) {
   const fmt = (t) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }).format(new Date(t));
   const body = html`<main id="main" class="page">
   <div class="wrap">
@@ -543,7 +557,7 @@ export function renderBuzonInbox({ items = [], titles = {}, failed = false, back
     ${m.contact ? html`<p class="inbox-contact">De: ${m.contact}</p>` : ''}
   </li>`)}</ol>` : (failed ? '' : html`<p class="muted">Todavía no ha llegado ningún mensaje.</p>`)}
 </div></main>`;
-  return layout({ title: 'Mensajes del buzón', noindex: true, scripts: [], assetVersion, csp, body }).toString();
+  return layout({ title: 'Mensajes del buzón', noindex: true, scripts: [], assetVersion, csp, account, body }).toString();
 }
 
 const ERRORS = {
@@ -557,7 +571,7 @@ const ERRORS = {
 };
 
 /** Any error page. Never receives internal details. */
-export function renderError({ status = 500, assetVersion, csp } = {}) {
+export function renderError({ status = 500, assetVersion, csp, account } = {}) {
   const [title, text] = ERRORS[status] ?? ERRORS[status >= 500 ? 500 : 400];
   const body = html`<main id="main" class="page error-page">
   <div class="wrap error-in">
@@ -569,5 +583,5 @@ export function renderError({ status = 500, assetVersion, csp } = {}) {
     </div>
   </div>
 </main>`;
-  return layout({ title, scripts: ['site.js'], noindex: true, assetVersion, csp, body }).toString();
+  return layout({ title, scripts: ['site.js'], noindex: true, assetVersion, csp, account, body }).toString();
 }

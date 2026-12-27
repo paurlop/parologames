@@ -30,6 +30,7 @@ const PATHS = {
   bulb: '<path d="M9 17.5h6"/><path d="M10 20.5h4"/><path d="M12 3.5a6 6 0 0 0-3.6 10.8c.6.5 1 1.1 1.1 1.9h5c.1-.8.5-1.4 1.1-1.9A6 6 0 0 0 12 3.5z"/>',
   bug: '<path d="M8 9.5a4 4 0 0 1 8 0"/><rect x="7" y="9.5" width="10" height="10" rx="5"/><path d="M12 12v7"/><path d="M3.5 14H7"/><path d="M17 14h3.5"/><path d="m4.5 8.5 3 2"/><path d="m19.5 8.5-3 2"/><path d="m5 19.5 2.6-2"/><path d="m19 19.5-2.6-2"/>',
   chat: '<path d="M4 6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6.5L7 20v-3.5H6a2 2 0 0 1-2-2z"/>',
+  user: '<circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20c.9-4 3.8-6 7.4-6s6.5 2 7.4 6"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
 };
 

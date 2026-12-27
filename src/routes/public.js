@@ -3,9 +3,10 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { pipeline } from 'node:stream/promises';
 import express, { Router } from 'express';
-import { renderSplash, renderCatalog, renderGame, renderUpcoming, renderBuzon, renderBuzonInbox } from '../views/index.js';
+import { renderSplash, renderCatalog, renderGame, renderUpcoming, renderBuzon, renderBuzonInbox, renderPrivacy } from '../views/index.js';
 import { render, httpError } from '../render.js';
 import { SLUG_RE, MEDIA_FILE_RE } from '../services/games.js';
+import { sameOrigin as onlySameOrigin } from '../security/same-origin.js';
 import { FEEDBACK_KINDS } from '../services/community.js';
 
 const VOTER_RE = /^[a-f0-9]{32}$/;
@@ -18,14 +19,8 @@ export function publicRouter(ctx, limiters) {
   const { games, config, community } = ctx;
   const r = Router();
 
-  // Las escrituras anónimas solo se aceptan desde la propia web (no hay cookies que robar, pero así nadie
-  // puede votar ni escribir desde otra página).
-  const sameOrigin = (req, res, next) => {
-    const origin = req.get('origin');
-    const site = req.get('sec-fetch-site');
-    if (origin ? origin === config.siteOrigin : site === 'same-origin') return next();
-    next(Object.assign(new Error('cross-origin write'), { status: 403, code: 'CSRF_ORIGIN' }));
-  };
+  // Las escrituras anónimas solo se aceptan desde la propia web: así nadie puede votar ni escribir desde otra página.
+  const sameOrigin = onlySameOrigin(config);
   const wantsJson = (req) => (req.get('accept') || '').includes('application/json') || req.is('application/json');
 
   r.get('/', (req, res) => {
@@ -57,7 +52,7 @@ export function publicRouter(ctx, limiters) {
     if (!found) return next(httpError(404));
     const { game } = found;
     const rating = (await community.summaries())[game.id] ?? { avg: 0, count: 0 };
-    render(res, renderGame, { game, playUrl: game.externalUrl ?? `${config.gamesOrigin}/play/${game.id}/`, rating, siteOrigin: config.siteOrigin });
+    render(res, renderGame, { game, playUrl: game.externalUrl ?? `${config.gamesOrigin}/play/${game.id}/`, bridgeUrl: `${config.gamesOrigin}/nube/${game.id}`, rating, siteOrigin: config.siteOrigin });
   });
 
   r.post('/juegos/:slug/valorar', limiters.rating, sameOrigin, express.json({ limit: '1kb', type: 'application/json' }), async (req, res, next) => {
@@ -190,9 +185,11 @@ export function publicRouter(ctx, limiters) {
     }, (err) => { if (err && !res.headersSent) next(httpError(404)); });
   });
 
+  r.get('/privacidad', (req, res) => { render(res, renderPrivacy, {}); });
+
   r.get('/robots.txt', (req, res) => {
     res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=86400')
-      .send('User-agent: *\nAllow: /\nDisallow: /juegos/*/descargar\nDisallow: /buzon/mensajes\n');
+      .send('User-agent: *\nAllow: /\nDisallow: /juegos/*/descargar\nDisallow: /buzon/mensajes\nDisallow: /cuenta\nDisallow: /entrar/\n');
   });
 
   r.get('/favicon.ico', (req, res) => {

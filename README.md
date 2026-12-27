@@ -110,3 +110,20 @@ npm run restore -- <copia> --yes
 ```
 
 Detalles, cifrado y copia fuera del servidor en [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Cuentas y partidas guardadas
+
+Es opcional y solo aparece si están las dos claves de Google y, en producción, también Upstash (sin él las partidas se perderían en cada reinicio).
+
+1. **Upstash**: crea una base de datos Redis gratuita y pega su REST URL y su REST TOKEN en `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` del servicio `parologames` en Render.
+2. **Google** (console.cloud.google.com → Google Auth Platform): crea un cliente de tipo «Aplicación web» con el URI de redirección autorizado `https://parologames.onrender.com/entrar/google/vuelta`, publica la aplicación y pega el ID y el secreto en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
+
+Solo se piden los permisos `openid profile`. Se guarda un código derivado del identificador de Google, el nombre de pila y las partidas; nunca el correo.
+
+Para que un juego se copie a la cuenta, su entrada de `games-dist/catalog.json` dice dónde guarda la partida en el navegador:
+
+```json
+"saves": { "keys": ["mi-juego-partida"], "prefixes": ["mijuego_"], "unity": false }
+```
+
+`unity: true` copia los archivos que Unity guarda en IndexedDB. La ficha lee y escribe esas claves con una página puente del origen de juegos (`/nube/:id`, `src/services/bridge.js`); la lógica está en `public/js/cloud.js`. Si cambias el nombre de una clave dentro del juego, cámbialo también aquí.

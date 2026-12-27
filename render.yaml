@@ -38,6 +38,12 @@ services:
         sync: false
       - key: UPSTASH_REDIS_REST_TOKEN
         sync: false
+      # Cuentas (entrar con Google): ID y secreto del cliente OAuth creado en console.cloud.google.com. Sin ellos no hay cuentas.
+      # URI de redirección autorizado: https://parologames.onrender.com/entrar/google/vuelta
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       # Contraseña para leer los mensajes del buzón en /buzon/mensajes (10+ caracteres).
       - key: BUZON_PASSWORD
         sync: false

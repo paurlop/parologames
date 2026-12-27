@@ -229,7 +229,10 @@
         ],
         "action": "También se puede jugar con mando"
       }
-    ]
+    ],
+    "saves": {
+      "unity": true
+    }
   },
   {
     "title": "Palco de Honor",
@@ -370,7 +373,15 @@
         ],
         "action": "Acercar o alejar la cámara"
       }
-    ]
+    ],
+    "saves": {
+      "keys": [
+        "palco-de-honor-v5",
+        "pdh-player2",
+        "pdh-hall2",
+        "pdh-coach1"
+      ]
+    }
   },
   {
     "title": "Espadachín Infinito",
@@ -462,7 +473,16 @@
         ],
         "action": "Abrir el menú"
       }
-    ]
+    ],
+    "saves": {
+      "keys": [
+        "ei2u",
+        "ei2cur"
+      ],
+      "prefixes": [
+        "ei2s_"
+      ]
+    }
   },
   {
     "title": "Blitz Kart",
@@ -586,6 +606,14 @@
         "action": "También se puede jugar con mando"
       }
     ],
-    "onlineOnly": true
+    "onlineOnly": true,
+    "saves": {
+      "keys": [
+        "blitz.perfil",
+        "blitz.coche",
+        "blitz.tut",
+        "blitz-rivales"
+      ]
+    }
   }
 ]

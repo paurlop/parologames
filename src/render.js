@@ -7,7 +7,7 @@
  * @param {number} [status]
  */
 export function render(res, view, data, status = 200) {
-  const body = String(view({ ...data, csp: { nonce: res.locals.cspNonce }, assetVersion: res.locals.assetVersion }));
+  const body = String(view({ ...data, csp: { nonce: res.locals.cspNonce }, assetVersion: res.locals.assetVersion, account: res.locals.account }));
   if (!res.getHeader('Cache-Control')) res.set('Cache-Control', 'no-cache');
   res.status(status).type('html').send(body);
 }

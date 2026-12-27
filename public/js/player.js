@@ -94,6 +94,18 @@
       if (!awake) return;
     }
 
+    // Signed in: bring the save from the account, or send this one, before the game reads it.
+    if (window.paroloCloud) {
+      waiting = true;
+      off.classList.add('is-waiting');
+      if (label) label.textContent = 'Preparando…';
+      const go = await window.paroloCloud.before();
+      waiting = false;
+      off.classList.remove('is-waiting');
+      if (label) label.textContent = 'Jugar';
+      if (!go) return;
+    }
+
     frame = document.createElement('iframe');
     frame.src = src.href;
     frame.title = `Juego: ${play.dataset.title || ''}`.trim();

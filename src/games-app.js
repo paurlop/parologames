@@ -8,6 +8,7 @@ import { gamesHeaders } from './security/headers.js';
 import { createLimiters } from './security/limits.js';
 import { healthRouter } from './routes/health.js';
 import { contentTypeFor } from './services/mime.js';
+import { bridgePage } from './services/bridge.js';
 import { requestContext, accessLog } from './app.js';
 
 // Segmento de ruta aceptable: sin '..', sin ocultos, sin separadores ni caracteres raros.
@@ -41,6 +42,13 @@ export function createGamesApp({ db, config, logger }) {
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.set('Allow', 'GET, HEAD'); return plain(res, 405, 'Método no permitido.'); }
     next();
+  });
+
+  // Puente para copiar la partida a la cuenta (ver services/bridge.js).
+  app.get('/nube/:id', (req, res) => {
+    const game = ctx.games.listPublished(1).games.find((g) => g.id === req.params.id);
+    if (!game?.saves) return plain(res, 404, 'No encontrado.');
+    res.set('Cache-Control', 'no-cache').type('html').send(bridgePage({ id: game.id, saves: game.saves, siteOrigin: config.siteOrigin }));
   });
 
   app.get('/play/:id', (req, res) => {
