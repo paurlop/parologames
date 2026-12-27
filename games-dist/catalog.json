@@ -508,6 +508,15 @@
     "changelog": [
       {
         "date": "2026-12-27",
+        "title": "Versión 2.1: mejor en ordenador",
+        "items": [
+          "Reconoce tu tarjeta gráfica y empieza con la calidad que puede mover.",
+          "Si va lento, baja la calidad mucho antes.",
+          "Avisa si el navegador tiene apagada la aceleración gráfica."
+        ]
+      },
+      {
+        "date": "2026-12-27",
         "title": "Versión 2.0: un juego nuevo",
         "items": [
           "Blitz Kart, hecho otra vez desde cero, con dibujo de cómic en 3D.",
