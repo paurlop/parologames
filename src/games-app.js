@@ -33,6 +33,8 @@ export function createGamesApp({ db, config, logger }) {
   app.use(requestContext('-'));
   app.use(accessLog(ctx));
   app.use(gamesHeaders(config));
+  // La ficha pregunta desde el sitio si este servidor está despierto antes de abrir el juego.
+  app.use('/healthz', (req, res, next) => { res.set('Access-Control-Allow-Origin', config.siteOrigin); next(); });
   app.use(healthRouter(ctx, { ready: false }));
   app.use(limiters.games);
 

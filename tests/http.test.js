@@ -33,6 +33,7 @@ describe('security headers and routing', () => {
     assert.notEqual(csp(b)['script-src'][1], d['script-src'][1], 'fresh nonce per request');
     assert.deepEqual(d['frame-ancestors'], ["'none'"]);
     assert.deepEqual(d['frame-src'], [app.gamesOrigin]);
+    assert.deepEqual(d['connect-src'], ["'self'", app.gamesOrigin]);
     assert.deepEqual(d['base-uri'], ["'none'"]);
     assert.deepEqual(d['form-action'], ["'self'"]);
     assert.equal(d['upgrade-insecure-requests'], undefined, 'no upgrade in dev/test');
@@ -50,6 +51,14 @@ describe('security headers and routing', () => {
     assert.equal(a.headers.get('strict-transport-security'), null, 'no HSTS outside production');
     assert.match(a.headers.get('x-request-id'), /^[0-9a-f-]{36}$/);
     assert.equal(a.headers.get('access-control-allow-origin'), null);
+  });
+
+  test('games origin: only /healthz can be read from the site (to know if it is awake)', async () => {
+    const h = await fetch(`${app.games}/healthz`);
+    assert.equal(await h.text(), 'ok');
+    assert.equal(h.headers.get('access-control-allow-origin'), app.siteOrigin);
+    const g = await fetch(`${app.games}/play/${game.id}/`);
+    assert.equal(g.headers.get('access-control-allow-origin'), null);
   });
 
   test('games origin: permissive script CSP, frame-ancestors = site origin only, no cookies', async () => {

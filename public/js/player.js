@@ -17,10 +17,51 @@
   if (!play || !screen || !off || !bezel) return;
 
   const say = (text) => { if (status) status.textContent = text; };
+  const label = off.querySelector('.shutter-label');
+  const note = off.querySelector('[data-note]');
+  const noteText = note?.textContent;
   let frame = null;
+  let waiting = false;
 
-  function start() {
-    if (frame) return;
+  // The games live on another server, and on Render's free plan it sleeps after 15 minutes without visits. Opening the
+  // frame while it sleeps can show a browser error, so we wake it when the page opens and wait for it before loading.
+  const external = 'external' in play.dataset;
+  const sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+  let lastOk = 0;
+  async function ping(ms = 20000) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), ms);
+    try {
+      const res = await fetch(new URL('/healthz', new URL(play.dataset.play, location.href)), { cache: 'no-store', credentials: 'omit', signal: stop.signal });
+      if (!res.ok || (await res.text()) !== 'ok') return false;
+      lastOk = Date.now();
+      return true;
+    } catch {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  let waking = null;
+  function wakeServer() {
+    waking ??= (async () => {
+      const end = Date.now() + 120000;
+      while (Date.now() < end) {
+        if (await ping()) return true;
+        await sleep(2500);
+      }
+      return false;
+    })().finally(() => { waking = null; });
+    return waking;
+  }
+  if (!external) {
+    wakeServer();
+    // While someone plays, keep it awake: games download more files between levels or races.
+    setInterval(() => { if (frame && document.visibilityState === 'visible') ping(); }, 5 * 60000);
+  }
+
+  async function start() {
+    if (frame || waiting) return;
     if (navigator.onLine === false) {
       say('Sin conexión. Comprueba tu red y vuelve a pulsar Jugar.');
       return;
@@ -33,7 +74,25 @@
     }
     if (src.protocol !== 'https:' && src.protocol !== 'http:') return;
     // Juegos alojados fuera (los de Unreal necesitan su propia página aislada, que un iframe no les da).
-    if ('external' in play.dataset) { location.assign(src.href); return; }
+    if (external) { location.assign(src.href); return; }
+
+    if (Date.now() - lastOk > 10 * 60000) {
+      waiting = true;
+      off.classList.add('is-waiting');
+      if (label) label.textContent = 'Preparando…';
+      const slowWake = setTimeout(() => {
+        const text = 'El servidor de los juegos se está despertando. Tarda alrededor de un minuto.';
+        if (note) note.textContent = text; else say(text);
+      }, 1500);
+      const awake = await wakeServer();
+      clearTimeout(slowWake);
+      waiting = false;
+      off.classList.remove('is-waiting');
+      if (label) label.textContent = awake ? 'Jugar' : 'Reintentar';
+      if (note) note.textContent = awake ? noteText : 'No se ha podido conectar con el servidor de los juegos. Comprueba tu conexión y pulsa Reintentar.';
+      else if (!awake) say('No se ha podido conectar con el servidor de los juegos. Pulsa Reintentar.');
+      if (!awake) return;
+    }
 
     frame = document.createElement('iframe');
     frame.src = src.href;

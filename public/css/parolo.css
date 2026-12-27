@@ -381,10 +381,13 @@ html:not(.js) .filters { display: none; }
 .shutter-cap .icon { width: 38px; height: 38px; fill: currentColor; }
 .shutter:hover .shutter-cap { transform: scale(1.06); background: var(--tone-2); }
 .shutter:active .shutter-cap { transform: scale(.96); }
+.is-waiting .shutter-cap { animation: shutter-wait 1.4s ease-in-out infinite alternate; }
+@keyframes shutter-wait { to { opacity: .45; transform: scale(.94); } }
+@media (prefers-reduced-motion: reduce) { .is-waiting .shutter-cap { animation: none; opacity: .6; } }
 .shutter:focus-visible { outline: none; }
 .shutter:focus-visible .shutter-cap { outline: 3px solid var(--ink); outline-offset: 14px; }
 .shutter-label { font: 600 1.25rem/1 var(--f-display); }
-.screen-note { position: relative; z-index: 1; color: #d5d9e4; }
+.screen-note { position: relative; z-index: 1; max-width: 46ch; padding: 0 16px; color: #d5d9e4; text-align: center; }
 .dock { display: flex; align-items: center; gap: 4px; min-height: 60px; padding: 8px 6px; }
 .deck-led { width: 8px; height: 8px; margin: 0 10px; border-radius: 50%; background: #454b5b; transition: background-color var(--d-2), box-shadow var(--d-2); }
 .deck-led.is-on { background: #ff5148; box-shadow: 0 0 12px #ff5148; }

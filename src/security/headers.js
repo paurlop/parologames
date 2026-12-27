@@ -27,7 +27,7 @@ export function siteCsp(config, nonce) {
     "img-src 'self' data:",
     "media-src 'self'",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self' ${config.gamesOrigin}`, // solo para saber si el servidor de juegos está despierto
     "manifest-src 'self'",
     `frame-src ${config.gamesOrigin}`,
     "form-action 'self'",
