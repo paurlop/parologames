@@ -507,6 +507,15 @@
     "trailer": "blitz-kart-trailer.mp4",
     "changelog": [
       {
+        "date": "2026-12-29",
+        "title": "Versión 2.2: averías",
+        "items": [
+          "Si vas destrozado demasiado rato, el coche se avería y se para.",
+          "Los arregladores vienen en su furgoneta y lo dejan como nuevo en 10 segundos.",
+          "También les pasa a los rivales. Con la carta Mecánico de confianza tardan la mitad."
+        ]
+      },
+      {
         "date": "2026-12-27",
         "title": "Versión 2.1: mejor en ordenador",
         "items": [
