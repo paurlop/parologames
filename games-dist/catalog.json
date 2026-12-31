@@ -507,6 +507,15 @@
     "trailer": "blitz-kart-trailer.mp4",
     "changelog": [
       {
+        "date": "2026-12-31",
+        "title": "Versión 2.3: mucho más fluido",
+        "items": [
+          "Todo se prepara antes de la salida, para que no haya parones en plena carrera.",
+          "Solo se dibuja lo que ves: ni coches ni trozos de pista que quedan fuera de la pantalla.",
+          "La calidad automática empieza más ligera y se ajusta antes a tu equipo."
+        ]
+      },
+      {
         "date": "2026-12-29",
         "title": "Versión 2.2: averías",
         "items": [
